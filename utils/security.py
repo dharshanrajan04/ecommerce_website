@@ -1,7 +1,37 @@
 import re
 from functools import wraps
-from flask import abort, jsonify, redirect, request, session, url_for
+from urllib.parse import quote_plus
+from flask import abort, current_app, jsonify, redirect, request, session, url_for
 from flask_login import current_user
+
+
+def get_company_profile() -> dict:
+    """Single source of truth for company name, slogans, and live DB contact settings."""
+    from models.user import CompanySetting
+
+    cfg = current_app.config
+    setting = CompanySetting.query.first()
+    name = setting.company_name if setting else cfg["COMPANY_NAME"]
+    phone = setting.phone if setting else cfg["COMPANY_PHONE"]
+    email = setting.email if setting else cfg["COMPANY_EMAIL"]
+    address = setting.address if setting else cfg["COMPANY_ADDRESS"]
+    updated_at = setting.updated_at if setting else None
+
+    tel_clean = re.sub(r"[^\d+]", "", phone or "")
+    return {
+        "name": name,
+        "short_name": cfg["COMPANY_SHORT_NAME"],
+        "slogan_main": cfg["COMPANY_SLOGAN_MAIN"],
+        "slogan_second": cfg["COMPANY_SLOGAN_SECOND"],
+        "tagline": cfg["COMPANY_TAGLINE"],
+        "phone": phone,
+        "tel_href": f"tel:{tel_clean}",
+        "email": email,
+        "address": address,
+        "maps_url": f"https://www.google.com/maps/search/?api=1&query={quote_plus(address or '')}",
+        "gstin": cfg.get("COMPANY_GSTIN", ""),
+        "updated_at": updated_at,
+    }
 
 
 def normalize_phone(raw: str) -> str:

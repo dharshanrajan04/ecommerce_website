@@ -51,6 +51,8 @@ def init_db(app):
         db.create_all()
         _ensure_mrp_columns()
         seed_initial_data(app)
+        _sanitize_raw_spice_records(app)
+        _ensure_company_settings(app)
 
 
 def seed_initial_data(app):
@@ -72,7 +74,7 @@ def seed_initial_data(app):
             {
                 "admin_id": os.environ.get("ADMIN_2_ID", "ADM-102"),
                 "full_name": "Priya Deshmukh",
-                "department": "Spice Processing & Inventory",
+                "department": "Spice Grading & Inventory",
                 "email": "priya.d@applebrandspices.com",
                 "password": os.environ.get("ADMIN_2_PASS", "MeridianAdmin#102"),
             },
@@ -153,8 +155,8 @@ def seed_initial_data(app):
             ("₹6 MRP Products", "Coriander Seeds (Dhania) Pack", "Golden-brown whole coriander seeds roasted and sieved for bright citrus aroma.", "6.00", "6.00", "4.20", 620, 30, False),
             ("₹6 MRP Products", "Fennel Seeds (Saunf) Pack", "Sweet green fennel seeds ideal for spice blends, curries, and mouth fresheners.", "6.00", "6.00", "4.25", 500, 30, False),
             ("₹6 MRP Products", "Mustard Seeds (Small Rai) Pack", "High-oil black mustard seeds triple-cleaned for crisp popping in tempering.", "6.00", "6.00", "4.10", 680, 30, False),
-            ("₹6 MRP Products", "Erode Turmeric Powder Pack", "High-curcumin Erode turmeric finely milled without artificial colour or fillers.", "6.00", "6.00", "4.20", 720, 30, True),
-            ("₹6 MRP Products", "Guntur Red Chilli Powder Pack", "Vibrant stemless red chillies stone-ground for rich colour and balanced heat.", "6.00", "6.00", "4.30", 640, 30, False),
+            ("₹6 MRP Products", "Whole Turmeric Fingers (Manjal)", "Sun-cured whole Erode turmeric fingers selected for natural curcumin richness and aroma.", "6.00", "6.00", "4.20", 720, 30, True),
+            ("₹6 MRP Products", "Whole Red Chillies (Guntur)", "Stemless sun-dried whole Guntur red chillies with vibrant natural colour and bold heat.", "6.00", "6.00", "4.30", 640, 30, False),
             ("₹6 MRP Products", "Star Anise (Chakri Phool) Pack", "Whole eight-pointed star anise pods packed for biryanis and masala blends.", "6.00", "6.00", "4.60", 290, 20, False),
             ("₹6 MRP Products", "Whole Bay Leaves (Tej Patta)", "Sun-cured aromatic bay leaves sorted free of stems and dust.", "6.00", "6.00", "4.15", 430, 25, False),
             ("₹6 MRP Products", "Fenugreek Seeds (Methi) Pack", "Golden fenugreek seeds cleaned and graded for pickles, curries, and tadka.", "6.00", "6.00", "4.15", 510, 30, False),
@@ -168,11 +170,11 @@ def seed_initial_data(app):
             ("₹12 MRP Products", "Whole Cloves (Lavangam) Value Pack", "Hand-picked plump whole cloves rich in natural eugenol oil.", "12.00", "12.00", "9.30", 300, 20, False),
             ("₹12 MRP Products", "Whole Cashew Nuts (W320) Pack", "Crunchy Grade W320 whole white cashew kernels nitrogen-flushed for freshness.", "12.00", "12.00", "9.75", 340, 20, True),
             ("₹12 MRP Products", "Golden Dry Grapes (Raisins) Value Pack", "Plump seedless raisins naturally sun-dried for payasam, baking, and snacks.", "12.00", "12.00", "9.20", 360, 20, False),
-            ("₹12 MRP Products", "Coriander Seeds Value Pack", "Aromatic whole coriander seeds ideal for roasting and fresh masala grinding.", "12.00", "12.00", "8.50", 520, 25, False),
+            ("₹12 MRP Products", "Coriander Seeds Value Pack", "Aromatic whole coriander seeds cleaned and graded for daily kitchen and trade supply.", "12.00", "12.00", "8.50", 520, 25, False),
             ("₹12 MRP Products", "Green Fennel Seeds Value Pack", "Sweet Lucknowi-grade fennel seeds with vibrant natural green colour.", "12.00", "12.00", "8.60", 440, 25, False),
             ("₹12 MRP Products", "Black Mustard Seeds Value Pack", "Farm-sourced small mustard seeds cleaned via gravity separator.", "12.00", "12.00", "8.30", 590, 25, False),
-            ("₹12 MRP Products", "Pure Turmeric Powder Value Pack", "Single-origin Erode turmeric powder tested for pure colour and aroma.", "12.00", "12.00", "8.60", 610, 25, True),
-            ("₹12 MRP Products", "Kashmiri & Guntur Red Chilli Pack", "Balanced blend of bright red chillies for authentic curry colour and spice.", "12.00", "12.00", "8.80", 540, 25, False),
+            ("₹12 MRP Products", "Salem Whole Turmeric Bulbs Value Pack", "Whole dried Salem turmeric bulbs sorted for pure natural colour and fragrance.", "12.00", "12.00", "8.60", 610, 25, True),
+            ("₹12 MRP Products", "Whole Kashmiri Red Chillies Value Pack", "Select whole Kashmiri red chillies valued for deep natural colour and mild warmth.", "12.00", "12.00", "8.80", 540, 25, False),
             ("₹12 MRP Products", "Whole Star Anise Value Pack", "Intact aromatic star anise pods sorted for whole spice retail display.", "12.00", "12.00", "9.20", 260, 20, False),
             ("₹12 MRP Products", "Fenugreek & Bay Leaf Combo Pack", "Dual kitchen pack of whole fenugreek seeds and sun-cured bay leaves.", "12.00", "12.00", "8.40", 380, 20, False),
         ]
@@ -203,3 +205,95 @@ def seed_initial_data(app):
             db.session.add(prod)
 
         db.session.commit()
+
+
+def _sanitize_raw_spice_records(app):
+    """Ensure no powder products or powder references persist in an existing DB."""
+    from models.product import Product
+    from models.user import AdminUser
+    from utils.image_utils import generate_product_placeholder
+
+    # Update legacy admin department wording if present
+    adm2 = AdminUser.query.filter_by(admin_id="ADM-102").first()
+    if adm2 and "Processing" in (adm2.department or ""):
+        adm2.department = "Spice Grading & Inventory"
+
+    replacements = {
+        "PRD-10010": (
+            "Whole Turmeric Fingers (Manjal)",
+            "Sun-cured whole Erode turmeric fingers selected for natural curcumin richness and aroma.",
+            10,
+        ),
+        "PRD-10011": (
+            "Whole Red Chillies (Guntur)",
+            "Stemless sun-dried whole Guntur red chillies with vibrant natural colour and bold heat.",
+            11,
+        ),
+        "PRD-10024": (
+            "Coriander Seeds Value Pack",
+            "Aromatic whole coriander seeds cleaned and graded for daily kitchen and trade supply.",
+            24,
+        ),
+        "PRD-10027": (
+            "Salem Whole Turmeric Bulbs Value Pack",
+            "Whole dried Salem turmeric bulbs sorted for pure natural colour and fragrance.",
+            27,
+        ),
+        "PRD-10028": (
+            "Whole Kashmiri Red Chillies Value Pack",
+            "Select whole Kashmiri red chillies valued for deep natural colour and mild warmth.",
+            28,
+        ),
+    }
+
+    seeded_dir = app.config["SEEDED_IMAGE_FOLDER"]
+    changed = False
+    for code, (new_name, new_desc, idx) in replacements.items():
+        prod = Product.query.filter_by(product_code=code).first()
+        if prod and ("powder" in prod.name.lower() or "powder" in prod.description.lower() or "milled" in prod.description.lower() or "stone-ground" in prod.description.lower() or "grinding" in prod.description.lower() or "curry" in prod.description.lower()):
+            prod.name = new_name
+            prod.description = new_desc
+            abs_img = os.path.join(seeded_dir, f"{code}.png")
+            generate_product_placeholder(abs_img, code, new_name, "", idx=idx, force_regen=True)
+            changed = True
+
+    # Also remove any user-added product explicitly containing "powder" in name
+    extra_powders = Product.query.filter(Product.name.ilike("%powder%")).all()
+    for p in extra_powders:
+        db.session.delete(p)
+        changed = True
+
+    if changed:
+        db.session.commit()
+    else:
+        db.session.commit()
+
+
+def _ensure_company_settings(app):
+    """Ensure the central company_settings record exists and has current contact details."""
+    from models.user import CompanySetting
+
+    setting = CompanySetting.query.first()
+    if not setting:
+        setting = CompanySetting(
+            company_name=app.config["COMPANY_NAME"],
+            phone=app.config["COMPANY_PHONE"],
+            email=app.config["COMPANY_EMAIL"],
+            address=app.config["COMPANY_ADDRESS"],
+        )
+        db.session.add(setting)
+        db.session.commit()
+    else:
+        # Migrate legacy placeholder contact details if still present
+        updated = False
+        if setting.phone in ("+91 44 2619 7840", "+91 80 4128 9400"):
+            setting.phone = app.config["COMPANY_PHONE"]
+            updated = True
+        if setting.email in ("orders@applebrandspices.com", "orders@aromaharvestspices.com", "sales@meridiansupply.co"):
+            setting.email = app.config["COMPANY_EMAIL"]
+            updated = True
+        if "Agro Spice Park" in (setting.address or "") or "Peenya" in (setting.address or ""):
+            setting.address = app.config["COMPANY_ADDRESS"]
+            updated = True
+        if updated:
+            db.session.commit()

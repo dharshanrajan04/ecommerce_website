@@ -44,6 +44,21 @@ def home():
     )
 
 
+@products_bp.route("/about")
+def about():
+    categories = (
+        Category.query.filter_by(is_active=True)
+        .order_by(Category.mrp_value.asc(), Category.name.asc())
+        .all()
+    )
+    return render_template("about.html", categories=categories)
+
+
+@products_bp.route("/contact")
+def contact():
+    return render_template("contact.html")
+
+
 @products_bp.route("/catalogue")
 def catalogue():
     role = _viewer_role()

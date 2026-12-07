@@ -13,9 +13,9 @@ class Config:
     COMPANY_SLOGAN_MAIN = "Nature to Your Kitchen"
     COMPANY_SLOGAN_SECOND = "Always Chef's Choice"
     COMPANY_TAGLINE = "Nature to Your Kitchen • Always Chef's Choice"
-    COMPANY_PHONE = "+91 44 2619 7840"
-    COMPANY_EMAIL = "orders@applebrandspices.com"
-    COMPANY_ADDRESS = "Plot 18, Spice Processing & Agro Park, Erode, Tamil Nadu 638004"
+    COMPANY_PHONE = "9787727149"
+    COMPANY_EMAIL = "applejayaprakash@gmail.com"
+    COMPANY_ADDRESS = "Pallapalli X Road, Lakkinayakanpatti, Tirupattur – 635654, Tamil Nadu, India"
     COMPANY_GSTIN = ""
 
     # Security

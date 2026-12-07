@@ -1,97 +1,82 @@
 {% extends "base.html" %}
-{% block title %}Raw Spices Manufacturing &amp; Supply{% endblock %}
+{% block title %}Raw Spices &amp; Ingredients Supply{% endblock %}
 
 {% block content %}
-<!-- Hero / Company Introduction -->
-<section class="hero-section">
-  <div class="container hero-grid">
-    <div>
-      <span class="hero-eyebrow" style="background:rgba(22,163,74,0.22);border-color:rgba(134,239,172,0.45);color:#bbf7d0;">
-        {{ company.slogan_main }} &bull; {{ company.slogan_second }}
-      </span>
-      <h1>{{ company.name }} — Pure Raw Spices From Nature to Your Kitchen</h1>
-      <p class="hero-lead">
-        {{ company.name }} manufactures, cleans, grades, and hygienically packs whole and ground raw spices — from Black Pepper, Cardamom, and Cumin Seeds to Erode Turmeric, Cloves, Cashews, and Raisins — <strong>{{ company.slogan_second }}</strong> for kitchens and wholesale partners.
-      </p>
-      <div class="hero-cta-row">
-        <a href="{{ url_for('products.catalogue') }}" class="btn btn-order-now">
-          ORDER NOW &rarr;
-        </a>
-        <a href="#categories" class="btn btn-lg" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.32);">
-          Explore MRP Categories
-        </a>
+<!-- Uploaded Custom Homepage Banner (Directly below navigation bar, no overlays) -->
+<section class="hero-banner-section">
+  <img
+    src="{{ url_for('static', filename='images/hero-banner.jpg') }}"
+    alt="{{ company.name }} - {{ company.slogan_main }}"
+    class="hero-banner-img">
+</section>
+
+<!-- Concise Company Intro & ORDER NOW CTA below banner -->
+<section class="hero-intro-band">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;">
+    <div style="max-width:760px;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <span class="hero-eyebrow" style="margin:0;background:rgba(22,163,74,0.24);border-color:rgba(134,239,172,0.5);color:#bbf7d0;">
+          {{ company.slogan_main }}
+        </span>
+        <span class="hero-eyebrow" style="margin:0;background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.3);color:#dbeafe;">
+          {{ company.slogan_second }}
+        </span>
       </div>
+      <h1 style="margin:0 0 8px;font-size:clamp(24px,2.8vw,34px);line-height:1.2;">
+        {{ company.name }} — Pure Raw Spices &amp; Selected Ingredients
+      </h1>
+      <p style="margin:0;color:#dbeafe;font-size:15.5px;line-height:1.6;">
+        Explore quality raw spices and carefully selected ingredients for your kitchen and business needs.
+      </p>
     </div>
 
-    <div class="hero-card">
-      <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:#86efac;font-weight:700;">
-        {{ company.slogan_second }}
-      </div>
-      <h3 style="margin:6px 0 10px;font-size:21px;">Clean Grading, Zero Adulteration &amp; Sealed Aroma</h3>
-      <p style="margin:0;font-size:14px;color:#dbeafe;">
-        Every batch undergoes multi-stage destoning, gravity sorting, moisture testing, and food-grade packaging before dispatch.
-      </p>
-      <div class="hero-stats">
-        <div class="hero-stat-box">
-          <strong style="color:#86efac;">100% Pure</strong>
-          <span>Zero Artificial Colours or Fillers</span>
-        </div>
-        <div class="hero-stat-box">
-          <strong style="color:#93c5fd;">{{ categories|length }}</strong>
-          <span>Dynamic MRP Categories</span>
-        </div>
-        <div class="hero-stat-box">
-          <strong style="color:#86efac;">24 Hr</strong>
-          <span>Fresh Batch Dispatch</span>
-        </div>
-        <div class="hero-stat-box">
-          <strong style="color:#93c5fd;">B2B + B2C</strong>
-          <span>Retail Packs &amp; Wholesale Cases</span>
-        </div>
-      </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <a href="{{ url_for('products.catalogue') }}" class="btn btn-order-now">
+        ORDER NOW &rarr;
+      </a>
+      <a href="#categories" class="btn btn-lg" style="background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.32);">
+        Browse Categories
+      </a>
     </div>
   </div>
 </section>
 
-<!-- About Us -->
+<!-- Company Overview -->
 <section class="section section-white" id="about">
   <div class="container">
     <div class="grid-2" style="align-items:center;gap:42px;">
       <div>
         <div class="section-kicker">About {{ company.name }} &bull; {{ company.slogan_main }}</div>
-        <h2 class="section-title">From Origin Spice Farms to Hygienic Processing &amp; Packaging</h2>
-        <p style="color:var(--slate-600);margin-top:14px;font-size:15px;line-height:1.7;">
-          Located in Tamil Nadu's Erode agro-processing corridor, {{ company.name }} sources whole spices directly from growing belts across Kerala, Karnataka, Andhra Pradesh, and Rajasthan.
-        </p>
-        <p style="color:var(--slate-600);font-size:15px;line-height:1.7;">
-          Our manufacturing facility performs automated cleaning, magnetic separation, sun &amp; controlled drying, and airtight pouch sealing so every pack retains its natural essential oils, colour, and fragrance.
+        <h2 class="section-title">Quality Whole Spices &amp; Selected Ingredients</h2>
+        <p style="color:var(--slate-600);margin-top:14px;font-size:15.5px;line-height:1.75;">
+          Apple Brand Spices is a raw spices and ingredients supply company offering a wide range of quality whole spices and selected ingredients for retail and wholesale customers. We focus on product quality, consistency and reliable supply to meet our customers' requirements.
         </p>
         <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
           <a href="{{ url_for('products.catalogue') }}" class="btn btn-success btn-lg">ORDER NOW</a>
-          <a href="#contact" class="btn btn-primary btn-lg">Contact Processing Desk</a>
+          <a href="{{ url_for('products.about') }}" class="btn btn-primary btn-lg">About Us &rarr;</a>
         </div>
       </div>
 
       <div class="grid-2" style="gap:16px;">
         <div class="card card-pad" style="border-top:3px solid var(--blue-600);">
-          <div style="font-size:20px;font-weight:800;color:var(--blue-600);">Direct Sourcing</div>
-          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Origin Spice Estates</h4>
-          <p style="margin:0;font-size:13px;color:var(--slate-600);">Tellicherry pepper, Idukki cardamom, Erode turmeric, and Guntur chillies.</p>
+          <div style="font-size:19px;font-weight:800;color:var(--blue-600);">Direct Sourcing</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Whole Raw Spices</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Black Pepper, White Pepper, Green Cardamom, Cumin Seeds, Cinnamon, and Cloves.</p>
         </div>
         <div class="card card-pad" style="border-top:3px solid var(--emerald-600);">
-          <div style="font-size:20px;font-weight:800;color:var(--emerald-600);">Triple Cleaned</div>
-          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Machine Graded</h4>
-          <p style="margin:0;font-size:13px;color:var(--slate-600);">Destoned, sieved, and moisture-checked for uniform size and bold aroma.</p>
+          <div style="font-size:19px;font-weight:800;color:var(--emerald-600);">Clean &amp; Graded</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Selected Ingredients</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Cashew Nuts, Dry Grapes (Raisins), Whole Red Chillies, Coriander, Fennel, and Mustard Seeds.</p>
         </div>
         <div class="card card-pad" style="border-top:3px solid var(--emerald-600);">
-          <div style="font-size:20px;font-weight:800;color:var(--emerald-600);">MRP Packs</div>
-          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Retail Convenience</h4>
-          <p style="margin:0;font-size:13px;color:var(--slate-600);">Sealed pocket &amp; kitchen packs structured across clear MRP tiers.</p>
+          <div style="font-size:19px;font-weight:800;color:var(--emerald-600);">Retail Packs</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Clear MRP Tiers</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Hygienically packed raw spices organized across clear MRP categories.</p>
         </div>
         <div class="card card-pad" style="border-top:3px solid var(--rose-600);">
-          <div style="font-size:20px;font-weight:800;color:var(--rose-600);">Bulk Supply</div>
-          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Wholesale Dealers</h4>
-          <p style="margin:0;font-size:13px;color:var(--slate-600);">Factory-direct wholesale cases with dedicated dealer portal pricing.</p>
+          <div style="font-size:19px;font-weight:800;color:var(--rose-600);">Wholesale Supply</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Dealer Trade Portal</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Dedicated bulk supply and billing tools for authorized wholesale dealers.</p>
         </div>
       </div>
     </div>
@@ -103,17 +88,17 @@
   <div class="container">
     <div class="section-header">
       <div>
-        <div class="section-kicker">Manufacturing &amp; Supply Capabilities</div>
-        <h2 class="section-title">Our Core Services</h2>
-        <p class="section-subtitle">End-to-end raw spice cleaning, grading, pouch packaging, and dual-channel distribution.</p>
+        <div class="section-kicker">Supply &amp; Distribution</div>
+        <h2 class="section-title">Our Services</h2>
+        <p class="section-subtitle">Reliable raw spice cleaning, grading, hygienic packing, and dual-channel supply.</p>
       </div>
     </div>
 
     <div class="grid-4">
       <div class="card card-pad">
         <div style="width:42px;height:42px;border-radius:10px;background:var(--blue-50);color:var(--blue-600);display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:14px;">01</div>
-        <h3 style="margin:0 0 8px;font-size:16.5px;color:var(--navy-900);">Spice Cleaning &amp; Grading</h3>
-        <p style="margin:0;font-size:13.5px;color:var(--slate-600);">Gravity separation, destoning, and size grading for whole seeds, pods, barks, and dry fruits.</p>
+        <h3 style="margin:0 0 8px;font-size:16.5px;color:var(--navy-900);">Cleaning &amp; Grading</h3>
+        <p style="margin:0;font-size:13.5px;color:var(--slate-600);">Careful sorting and size grading for whole seeds, pods, barks, chillies, and dry fruits.</p>
       </div>
       <div class="card card-pad">
         <div style="width:42px;height:42px;border-radius:10px;background:var(--emerald-50);color:var(--emerald-600);display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:14px;">02</div>
@@ -163,14 +148,14 @@
   </div>
 </section>
 
-<!-- Featured Spice Products -->
+<!-- Featured Raw Spices -->
 <section class="section" id="featured">
   <div class="container">
     <div class="section-header">
       <div>
         <div class="section-kicker">Freshly Packed &amp; Ready to Ship</div>
-        <h2 class="section-title">Featured Raw Spices</h2>
-        <p class="section-subtitle">Popular whole and ground spices directly from our processing unit.</p>
+        <h2 class="section-title">Featured Raw Spices &amp; Ingredients</h2>
+        <p class="section-subtitle">Popular whole spices and selected ingredients ready for retail and wholesale supply.</p>
       </div>
       <a href="{{ url_for('products.catalogue') }}" class="btn btn-success btn-lg">ORDER NOW</a>
     </div>
@@ -222,16 +207,16 @@
 
     <div class="grid-3">
       <div class="card card-pad" style="border-top:3px solid var(--blue-600);">
-        <h3 style="margin:0 0 8px;font-size:17px;color:var(--navy-900);">100% Natural Raw Purity</h3>
-        <p style="margin:0;font-size:14px;color:var(--slate-600);">Every spice pack is free from artificial dyes, mineral oils, or starch fillers — retaining pure natural flavour.</p>
+        <h3 style="margin:0 0 8px;font-size:17px;color:var(--navy-900);">100% Pure Whole Spices</h3>
+        <p style="margin:0;font-size:14px;color:var(--slate-600);">Every spice and ingredient pack is carefully sorted and free from artificial dyes or fillers.</p>
       </div>
       <div class="card card-pad" style="border-top:3px solid var(--emerald-600);">
         <h3 style="margin:0 0 8px;font-size:17px;color:var(--navy-900);">Transparent MRP &amp; Trade Rates</h3>
-        <p style="margin:0;font-size:14px;color:var(--slate-600);">Clear MRP tiers for everyday retail buyers and protected wholesale trade pricing for authorized dealers.</p>
+        <p style="margin:0;font-size:14px;color:var(--slate-600);">Clear MRP tiers for everyday retail buyers and protected wholesale pricing for authorized dealers.</p>
       </div>
       <div class="card card-pad" style="border-top:3px solid var(--rose-600);">
-        <h3 style="margin:0 0 8px;font-size:17px;color:var(--navy-900);">Direct Factory Dispatch</h3>
-        <p style="margin:0;font-size:14px;color:var(--slate-600);">Orders move straight from our processing unit to your doorstep or warehouse with real-time status tracking.</p>
+        <h3 style="margin:0 0 8px;font-size:17px;color:var(--navy-900);">Consistent &amp; Reliable Supply</h3>
+        <p style="margin:0;font-size:14px;color:var(--slate-600);">Orders move reliably from our supply depot to your doorstep or store with real-time status tracking.</p>
       </div>
     </div>
   </div>
@@ -246,7 +231,7 @@
           <div class="section-kicker" style="color:#86efac;">Contact Information</div>
           <h2 style="margin:0 0 12px;font-size:28px;">Order Fresh Raw Spices or Become a Wholesale Partner</h2>
           <p style="margin:0 0 22px;color:#dbeafe;font-size:15px;">
-            Connect with our manufacturing and dispatch team for retail orders, wholesale dealership enquiries, or bulk pricing.
+            Connect with our supply and dispatch team for retail orders, wholesale dealership enquiries, or bulk pricing.
           </p>
           <a href="{{ url_for('products.catalogue') }}" class="btn btn-order-now">ORDER NOW &rarr;</a>
         </div>
@@ -254,15 +239,15 @@
         <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px;">
           <div>
             <div style="font-size:11.5px;text-transform:uppercase;color:#93c5fd;font-weight:700;">Phone Number</div>
-            <div style="font-size:16px;font-weight:600;">{{ company.phone }}</div>
+            <div style="font-size:16px;font-weight:600;"><a href="{{ company.tel_href }}" style="color:#fff;text-decoration:underline;">{{ company.phone }}</a></div>
           </div>
           <div>
             <div style="font-size:11.5px;text-transform:uppercase;color:#93c5fd;font-weight:700;">Official Email</div>
-            <div style="font-size:16px;font-weight:600;">{{ company.email }}</div>
+            <div style="font-size:16px;font-weight:600;"><a href="mailto:{{ company.email }}" style="color:#fff;text-decoration:underline;">{{ company.email }}</a></div>
           </div>
           <div>
             <div style="font-size:11.5px;text-transform:uppercase;color:#93c5fd;font-weight:700;">Company Address</div>
-            <div style="font-size:15px;">{{ company.address }}</div>
+            <div style="font-size:15px;"><a href="{{ company.maps_url }}" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline;">{{ company.address }}</a></div>
           </div>
         </div>
       </div>

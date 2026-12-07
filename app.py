@@ -1,12 +1,12 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, render_template
+from flask import Flask, render_template, send_from_directory
 from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect
 from config import Config
 from database.db import db, init_db
 from models.user import User
-from utils.security import get_cart_count
+from utils.security import get_cart_count, get_company_profile
 
 load_dotenv()
 
@@ -56,19 +56,17 @@ def create_app(config_override: dict | None = None) -> Flask:
     @app.context_processor
     def inject_globals():
         return {
-            "company": {
-                "name": app.config["COMPANY_NAME"],
-                "short_name": app.config["COMPANY_SHORT_NAME"],
-                "slogan_main": app.config["COMPANY_SLOGAN_MAIN"],
-                "slogan_second": app.config["COMPANY_SLOGAN_SECOND"],
-                "tagline": app.config["COMPANY_TAGLINE"],
-                "phone": app.config["COMPANY_PHONE"],
-                "email": app.config["COMPANY_EMAIL"],
-                "address": app.config["COMPANY_ADDRESS"],
-                "gstin": app.config["COMPANY_GSTIN"],
-            },
+            "company": get_company_profile(),
             "cart_count": get_cart_count(current_user),
         }
+
+    @app.route("/favicon.ico")
+    def favicon():
+        return send_from_directory(
+            os.path.join(app.root_path, "static"),
+            "favicon.ico",
+            mimetype="image/vnd.microsoft.icon",
+        )
 
     @app.errorhandler(403)
     def forbidden(err):

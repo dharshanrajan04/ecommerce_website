@@ -20,7 +20,7 @@ from models.order import Cart, CartItem, Invoice, Order, OrderItem, Payment
 from models.product import Product
 from models.user import CustomerAddress
 from utils.pdf_generator import generate_invoice_pdf
-from utils.security import add_to_pending_cart, get_or_create_cart, role_required
+from utils.security import add_to_pending_cart, get_company_profile, get_or_create_cart, role_required
 
 orders_bp = Blueprint("orders", __name__)
 
@@ -476,7 +476,15 @@ def download_invoice_pdf(invoice_number: str):
         if not owns_order and not owns_pos:
             abort(403)
 
-    if not invoice.pdf_path or not os.path.exists(invoice.pdf_path):
+    company = get_company_profile()
+    settings_updated = company.get("updated_at")
+    needs_regen = not invoice.pdf_path or not os.path.exists(invoice.pdf_path)
+    if not needs_regen and settings_updated:
+        pdf_mtime = datetime.fromtimestamp(os.path.getmtime(invoice.pdf_path), tz=timezone.utc).replace(tzinfo=None)
+        if settings_updated > pdf_mtime:
+            needs_regen = True
+
+    if needs_regen:
         invoice.pdf_path = generate_invoice_pdf(
             invoice,
             current_app.config,

@@ -1,0 +1,58 @@
+{% extends "admin/layout.html" %}
+{% block title %}Company Settings{% endblock %}
+{% block page_title %}Company Contact Settings{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="grid-template-columns:1.1fr 0.9fr;align-items:start;">
+  <div class="card card-pad">
+    <h2 style="margin:0 0 6px;font-size:18px;color:var(--navy-900);">Update Company Contact Details</h2>
+    <p style="margin:0 0 18px;font-size:13px;color:var(--slate-600);">
+      Changes saved here update the Homepage, Contact page, About Us page, Website Footer, Admin Invoices, and Wholesale Dealer Invoices automatically.
+    </p>
+
+    <form method="POST" action="{{ url_for('admin.company_settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label">Company Name</label>
+        <input type="text" value="{{ company.name }}" class="form-control" readonly>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="csPhone">Mobile / Phone Number *</label>
+        <input type="text" id="csPhone" name="phone" value="{{ setting.phone }}" class="form-control" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="csEmail">Official Email Address *</label>
+        <input type="email" id="csEmail" name="email" value="{{ setting.email }}" class="form-control" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="csAddress">Company Address *</label>
+        <textarea id="csAddress" name="address" rows="3" class="form-control" required>{{ setting.address }}</textarea>
+      </div>
+
+      <button type="submit" class="btn btn-success btn-lg">Save Company Settings</button>
+    </form>
+  </div>
+
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Live Public Link Preview</h2>
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;">
+      <div style="padding:12px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:8px;">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--slate-500);">Clickable Phone (tel:)</div>
+        <a href="{{ company.tel_href }}" style="color:var(--blue-700);font-weight:700;">{{ company.phone }}</a>
+      </div>
+      <div style="padding:12px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:8px;">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--slate-500);">Clickable Email (mailto:)</div>
+        <a href="mailto:{{ company.email }}" style="color:var(--blue-700);font-weight:700;">{{ company.email }}</a>
+      </div>
+      <div style="padding:12px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:8px;">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--slate-500);">Google Maps Search Link</div>
+        <a href="{{ company.maps_url }}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-700);font-weight:600;">{{ company.address }}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

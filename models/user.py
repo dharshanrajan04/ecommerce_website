@@ -135,3 +135,15 @@ class CustomerAddress(db.Model):
             f"{self.city}, {self.state} - {self.pin_code}",
         ]
         return ", ".join(p for p in parts if p)
+
+
+class CompanySetting(db.Model):
+    """Central single-row database configuration for company contact & branding details."""
+    __tablename__ = "company_settings"
+
+    id = db.Column(db.Integer, primary_key=True)
+    company_name = db.Column(db.String(160), nullable=False, default="APPLE BRAND SPICES")
+    phone = db.Column(db.String(40), nullable=False)
+    email = db.Column(db.String(160), nullable=False)
+    address = db.Column(db.Text, nullable=False)
+    updated_at = db.Column(db.DateTime, nullable=False, default=utcnow, onupdate=utcnow)

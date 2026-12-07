@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+<section class="section section-white" style="padding:52px 0;">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:28px;">
+      <div>
+        <div class="section-kicker">Get In Touch &bull; {{ company.slogan_main }}</div>
+        <h1 class="section-title">Contact {{ company.name }}</h1>
+        <p class="section-subtitle">
+          Reach us directly for retail orders, wholesale dealership inquiries, or bulk spice supply.
+        </p>
+      </div>
+      <a href="{{ url_for('products.catalogue') }}" class="btn btn-success btn-lg">ORDER NOW &rarr;</a>
+    </div>
+
+    <div class="grid-3" style="gap:22px;">
+      <div class="card card-pad" style="border-top:4px solid var(--blue-600);">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--blue-700);margin-bottom:8px;">Phone / Mobile</div>
+        <h3 style="margin:0 0 8px;color:var(--navy-900);">Call Us Directly</h3>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--slate-600);">Speak with our supply desk during business hours.</p>
+        <a href="{{ company.tel_href }}" style="font-size:18px;font-weight:800;color:var(--blue-700);">{{ company.phone }}</a>
+      </div>
+
+      <div class="card card-pad" style="border-top:4px solid var(--emerald-600);">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--emerald-700);margin-bottom:8px;">Official Email</div>
+        <h3 style="margin:0 0 8px;color:var(--navy-900);">Email Inquiries</h3>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--slate-600);">Send wholesale enquiries or order support requests.</p>
+        <a href="mailto:{{ company.email }}" style="font-size:16px;font-weight:700;color:var(--emerald-700);word-break:break-all;">{{ company.email }}</a>
+      </div>
+
+      <div class="card card-pad" style="border-top:4px solid var(--rose-600);">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--rose-600);margin-bottom:8px;">Company Address</div>
+        <h3 style="margin:0 0 8px;color:var(--navy-900);">Visit or Locate on Maps</h3>
+        <p style="margin:0 0 12px;font-size:14px;color:var(--slate-700);">{{ company.address }}</p>
+        <a href="{{ company.maps_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open in Google Maps &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

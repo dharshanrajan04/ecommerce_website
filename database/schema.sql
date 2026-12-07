@@ -194,3 +194,13 @@ CREATE TABLE IF NOT EXISTS payments (
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE SET NULL
 );
+
+-- 13. Central Company Contact Settings (Single Source of Truth)
+CREATE TABLE IF NOT EXISTS company_settings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    company_name VARCHAR(160) NOT NULL DEFAULT 'APPLE BRAND SPICES',
+    phone VARCHAR(40) NOT NULL,
+    email VARCHAR(160) NOT NULL,
+    address TEXT NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

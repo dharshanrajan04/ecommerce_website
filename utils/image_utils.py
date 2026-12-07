@@ -18,8 +18,8 @@ SPICE_PALETTES = {
     "coriander": ((248, 246, 238), (176, 138, 76), (204, 168, 104), "pepper"),
     "fennel": ((244, 248, 242), (124, 152, 82), (156, 182, 106), "seeds"),
     "mustard": ((249, 245, 238), (58, 42, 36), (186, 146, 56), "pepper"),
-    "turmeric": ((252, 246, 232), (218, 134, 12), (242, 172, 28), "mound"),
-    "chilli": ((252, 242, 240), (184, 26, 22), (220, 48, 34), "mound"),
+    "turmeric": ((252, 246, 232), (206, 128, 16), (238, 168, 36), "turmeric_fingers"),
+    "chilli": ((252, 242, 240), (176, 22, 20), (218, 44, 34), "whole_chillies"),
     "star_anise": ((248, 242, 238), (116, 56, 28), (152, 82, 42), "stars"),
     "bay_leaf": ((243, 248, 242), (88, 118, 66), (122, 148, 86), "leaves"),
     "fenugreek": ((249, 245, 234), (188, 138, 48), (214, 166, 72), "seeds"),
@@ -63,10 +63,47 @@ def _detect_spice_style(product_name: str) -> tuple:
     return SPICE_PALETTES["cumin"]
 
 
+def generate_favicons_from_logo(static_dir: str, force_regen: bool = False) -> None:
+    """Prepare favicon.ico, 16x16, 32x32, and apple-touch-icon.png from company-logo.jpg."""
+    images_dir = os.path.join(static_dir, "images")
+    src = os.path.join(images_dir, "company-logo.jpg")
+    if not os.path.exists(src):
+        return
+
+    ico_path = os.path.join(static_dir, "favicon.ico")
+    f16_path = os.path.join(images_dir, "favicon-16x16.png")
+    f32_path = os.path.join(images_dir, "favicon-32x32.png")
+    apple_path = os.path.join(images_dir, "apple-touch-icon.png")
+
+    if not force_regen and all(os.path.exists(p) for p in (ico_path, f16_path, f32_path, apple_path)):
+        return
+
+    img = Image.open(src).convert("RGBA")
+
+    def make_square(size: int) -> Image.Image:
+        canvas = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+        copy = img.copy()
+        copy.thumbnail((size, size), Image.Resampling.LANCZOS)
+        canvas.paste(copy, ((size - copy.width) // 2, (size - copy.height) // 2), copy)
+        return canvas
+
+    make_square(16).save(f16_path, "PNG")
+    make_square(32).save(f32_path, "PNG")
+
+    apple_bg = Image.new("RGBA", (180, 180), (255, 255, 255, 255))
+    copy180 = img.copy()
+    copy180.thumbnail((164, 164), Image.Resampling.LANCZOS)
+    apple_bg.paste(copy180, ((180 - copy180.width) // 2, (180 - copy180.height) // 2), copy180)
+    apple_bg.convert("RGB").save(apple_path, "PNG")
+
+    make_square(48).save(ico_path, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
+
+
 def ensure_company_assets(static_dir: str, force_regen: bool = False) -> str:
-    """Create crisp Blue-Green-Red Spice Company logo PNG."""
+    """Ensure company logo and favicons exist without overwriting user-uploaded files."""
     images_dir = os.path.join(static_dir, "images")
     os.makedirs(images_dir, exist_ok=True)
+    generate_favicons_from_logo(static_dir, force_regen=force_regen)
     logo_path = os.path.join(images_dir, "logo.png")
     if os.path.exists(logo_path) and not force_regen:
         return logo_path
@@ -125,20 +162,32 @@ def generate_product_placeholder(
     draw.ellipse([cx - 178, cy - 102, cx + 178, cy + 76], fill=(228, 222, 212))
     draw.ellipse([cx - 162, cy - 88, cx + 162, cy + 62], fill=(246, 243, 236))
 
-    # Fill bowl according to the specific spice botanical motif
-    if motif == "mound":
-        # Fine ground spice mound (Turmeric / Red Chilli)
-        draw.chord([cx - 150, cy - 128, cx + 150, cy + 56], start=180, end=360, fill=primary)
-        draw.ellipse([cx - 150, cy - 44, cx + 150, cy + 58], fill=primary)
-        draw.polygon([(cx - 135, cy - 26), (cx, cy - 132), (cx + 135, cy - 26)], fill=primary)
-        draw.polygon([(cx, cy - 132), (cx + 128, cy - 26), (cx + 14, cy + 28)], fill=secondary)
-        for _ in range(380):
-            px = cx + rng.randint(-130, 130)
-            py = cy + rng.randint(-95, 42)
-            if ((px - cx) / 142) ** 2 + ((py - (cy - 10)) / 78) ** 2 <= 1:
-                r = rng.randint(1, 3)
-                c = secondary if rng.random() > 0.4 else primary
-                draw.ellipse([px - r, py - r, px + r, py + r], fill=c)
+    # Fill bowl according to the specific whole raw spice botanical motif
+    if motif == "turmeric_fingers":
+        # Whole Raw Turmeric Fingers / Rhizomes (never powder)
+        for _ in range(28):
+            tx = cx + rng.randint(-108, 108)
+            ty = cy + rng.randint(-54, 28)
+            ang = rng.uniform(-0.8, 0.8)
+            dx = int(math.cos(ang) * 44)
+            dy = int(math.sin(ang) * 44)
+            col = primary if rng.random() > 0.4 else secondary
+            draw.line([(tx - dx, ty - dy), (tx + dx, ty + dy)], fill=col, width=19)
+            draw.ellipse([tx - dx - 9, ty - dy - 9, tx - dx + 9, ty - dy + 9], fill=col)
+            draw.ellipse([tx + dx - 9, ty + dy - 9, tx + dx + 9, ty + dy + 9], fill=secondary)
+    elif motif == "whole_chillies":
+        # Whole Dried Red Chillies with stems (never powder)
+        for _ in range(24):
+            rx = cx + rng.randint(-104, 104)
+            ry = cy + rng.randint(-54, 28)
+            ang = rng.uniform(0, math.pi * 2)
+            dx = int(math.cos(ang) * 48)
+            dy = int(math.sin(ang) * 48)
+            col = primary if rng.random() > 0.35 else secondary
+            draw.line([(rx - dx, ry - dy), (rx + dx, ry + dy)], fill=col, width=15)
+            draw.ellipse([rx - dx - 7, ry - dy - 7, rx - dx + 7, ry - dy + 7], fill=col)
+            # Green/olive calyx stem at base
+            draw.line([(rx + dx, ry + dy), (rx + dx + int(math.cos(ang) * 14), ry + dy + int(math.sin(ang) * 14))], fill=(92, 128, 54), width=5)
     elif motif == "sticks":
         # Cinnamon bark quills
         for k in range(-3, 4):

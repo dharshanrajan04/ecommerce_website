@@ -5,6 +5,7 @@ from utils.security import (
     merge_pending_cart_for_user,
     get_or_create_cart,
     get_cart_count,
+    get_company_profile,
 )
 from utils.image_utils import (
     ensure_company_assets,

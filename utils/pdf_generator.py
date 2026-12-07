@@ -74,16 +74,19 @@ def generate_invoice_pdf(invoice, app_config: dict, static_dir: str, invoice_fol
     logo_file = os.path.join(static_dir, "images", "logo.png")
     logo_cell = ""
     if os.path.exists(logo_file):
-        logo_cell = RLImage(logo_file, width=18 * mm, height=18 * mm)
+        logo_cell = RLImage(logo_file, width=26 * mm, height=14 * mm)
 
-    company_name = app_config.get("COMPANY_NAME", "APPLE BRAND SPICES")
-    slogan_line = app_config.get("COMPANY_TAGLINE", "Nature to Your Kitchen • Always Chef's Choice")
+    from utils.security import get_company_profile
+
+    company = get_company_profile()
+    company_name = company.get("name", app_config.get("COMPANY_NAME", "APPLE BRAND SPICES"))
+    slogan_line = company.get("tagline", app_config.get("COMPANY_TAGLINE", "Nature to Your Kitchen • Always Chef's Choice"))
     company_block = [
         Paragraph(company_name, title_style),
         Paragraph(f"<i>{slogan_line}</i>", muted_style),
-        Paragraph(app_config.get("COMPANY_ADDRESS", ""), muted_style),
+        Paragraph(company.get("address", ""), muted_style),
         Paragraph(
-            f"Phone: {app_config.get('COMPANY_PHONE', '')}  |  Email: {app_config.get('COMPANY_EMAIL', '')}",
+            f"Phone: {company.get('phone', '')}  |  Email: {company.get('email', '')}",
             muted_style,
         ),
     ]
@@ -104,7 +107,7 @@ def generate_invoice_pdf(invoice, app_config: dict, static_dir: str, invoice_fol
 
     header_table = Table(
         [[logo_cell, company_block, meta_block]],
-        colWidths=[22 * mm, 98 * mm, 58 * mm],
+        colWidths=[30 * mm, 92 * mm, 56 * mm],
     )
     header_table.setStyle(
         TableStyle(

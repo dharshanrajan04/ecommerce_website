@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}{{ company.short_name }}{% endblock %} | {{ company.name }}</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon-16x16.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   {% block extra_head %}{% endblock %}
 </head>
@@ -12,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="{{ url_for('products.home') }}" class="brand-logo">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ company.short_name }} Logo">
+        <img src="{{ url_for('static', filename='images/company-logo.jpg') }}" alt="{{ company.short_name }} Logo">
         <div class="brand-title">
           <strong>{{ company.short_name }}</strong>
           <span>{{ company.slogan_main }}</span>
@@ -21,9 +25,9 @@
 
       <nav class="main-nav" id="mainNav">
         <a href="{{ url_for('products.home') }}" class="{% if request.endpoint == 'products.home' %}active{% endif %}">Home</a>
-        <a href="{{ url_for('products.home') }}#about">About Us</a>
+        <a href="{{ url_for('products.about') }}" class="{% if request.endpoint == 'products.about' %}active{% endif %}">About Us</a>
         <a href="{{ url_for('products.catalogue') }}" class="{% if request.endpoint in ('products.catalogue', 'products.product_detail') %}active{% endif %}">Products</a>
-        <a href="{{ url_for('products.home') }}#contact">Contact Us</a>
+        <a href="{{ url_for('products.contact') }}" class="{% if request.endpoint == 'products.contact' %}active{% endif %}">Contact Us</a>
       </nav>
 
       <div class="header-actions">
@@ -89,11 +93,11 @@
       <div class="footer-grid">
         <div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ company.short_name }}" style="width:36px;height:36px;border-radius:8px;background:#fff;padding:2px;">
+            <img src="{{ url_for('static', filename='images/company-logo.jpg') }}" alt="{{ company.short_name }}" style="width:48px;height:34px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;">
             <strong style="color:#fff;font-size:16px;">{{ company.name }}</strong>
           </div>
           <p style="font-size:13.5px;line-height:1.65;color:#cbd5e1;margin:0 0 8px;">
-            Direct manufacturer, processor, and supplier of cleaned, graded whole &amp; ground raw spices for retail stores and wholesale distributors.
+            Apple Brand Spices is a raw spices and ingredients supply company offering a wide range of quality whole spices and selected ingredients for retail and wholesale customers.
           </p>
           <div style="font-size:12.5px;font-weight:700;color:#86efac;">
             "{{ company.slogan_main }}" &bull; "{{ company.slogan_second }}"
@@ -104,9 +108,9 @@
           <h4>Quick Links</h4>
           <ul class="footer-links">
             <li><a href="{{ url_for('products.home') }}">Home</a></li>
-            <li><a href="{{ url_for('products.home') }}#about">About Company</a></li>
+            <li><a href="{{ url_for('products.about') }}">About Us</a></li>
             <li><a href="{{ url_for('products.catalogue') }}">Product Catalogue</a></li>
-            <li><a href="{{ url_for('products.home') }}#services">Manufacturing &amp; Supply</a></li>
+            <li><a href="{{ url_for('products.home') }}#services">Our Services</a></li>
             <li><a href="{{ url_for('auth.login') }}">Account Login</a></li>
           </ul>
         </div>
@@ -122,19 +126,19 @@
         </div>
 
         <div>
-          <h4>Manufacturing &amp; Dispatch Unit</h4>
+          <h4>Supply &amp; Dispatch Office</h4>
           <ul class="footer-links" style="color:#cbd5e1;">
-            <li>{{ company.address }}</li>
-            <li>Phone: {{ company.phone }}</li>
-            <li>Email: {{ company.email }}</li>
-            <li>Hours: Mon – Sat, 8:30 AM – 7:00 PM</li>
+            <li><a href="{{ company.maps_url }}" target="_blank" rel="noopener noreferrer" style="color:#cbd5e1;text-decoration:underline;">{{ company.address }}</a></li>
+            <li>Phone: <a href="{{ company.tel_href }}" style="color:#cbd5e1;text-decoration:underline;">{{ company.phone }}</a></li>
+            <li>Email: <a href="mailto:{{ company.email }}" style="color:#cbd5e1;text-decoration:underline;">{{ company.email }}</a></li>
+            <li><a href="{{ url_for('products.contact') }}">Contact Page &rarr;</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
         <span>&copy; 2026 {{ company.name }}. All rights reserved.</span>
-        <span>Raw Spices Manufacturing &bull; Retail MRP &amp; Wholesale Supply</span>
+        <span>Raw Spices &amp; Ingredients Supply &bull; Retail MRP &amp; Wholesale</span>
       </div>
     </div>
   </footer>

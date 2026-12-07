@@ -46,6 +46,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -54,6 +55,7 @@ body {
   color: var(--slate-900);
   background: var(--slate-50);
   line-height: 1.55;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -104,9 +106,10 @@ a {
 }
 
 .brand-logo img {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  width: 56px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 6px;
   background: var(--white);
   padding: 2px;
 }
@@ -344,6 +347,36 @@ a {
   cursor: pointer;
   color: inherit;
   opacity: 0.7;
+}
+
+/* Custom Uploaded Homepage Banner (approx. 50vh, centered, object-fit: contain) */
+.hero-banner-section {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #0d0a07;
+  overflow: hidden;
+  border-bottom: 3px solid var(--blue-600);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-banner-img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 50vh;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.hero-intro-band {
+  background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+  color: var(--white);
+  padding: 36px 0;
 }
 
 /* Hero Section */
@@ -1133,6 +1166,53 @@ table.data-table tr:last-child td {
 }
 
 @media (max-width: 768px) {
+  .hero-banner-img {
+    width: 100%;
+    min-height: 170px;
+    max-height: 50vh;
+    object-fit: contain;
+  }
+  .container {
+    padding: 0 14px;
+  }
+  .header-inner {
+    gap: 10px;
+    height: 66px;
+  }
+  .brand-logo {
+    min-width: 0;
+    flex: 1;
+    gap: 8px;
+  }
+  .brand-logo img {
+    width: 44px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    min-width: 0;
+  }
+  .brand-title strong {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-title span {
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
   .catalogue-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1145,7 +1225,7 @@ table.data-table tr:last-child td {
   .main-nav {
     display: none;
     position: absolute;
-    top: 74px;
+    top: 66px;
     left: 0;
     right: 0;
     background: var(--navy-900);
@@ -1163,6 +1243,9 @@ table.data-table tr:last-child td {
 }
 
 @media (max-width: 480px) {
+  .icon-btn > span:not(.badge-count) {
+    display: none;
+  }
   .catalogue-grid {
     grid-template-columns: 1fr;
   }

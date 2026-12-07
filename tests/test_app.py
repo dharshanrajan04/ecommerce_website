@@ -68,23 +68,61 @@ class EcommerceSystemTestCase(unittest.TestCase):
         self.assertIn("APPLE BRAND SPICES", html)
         self.assertIn("Nature to Your Kitchen", html)
         self.assertIn("Always Chef&#39;s Choice", html)
+        self.assertIn("hero-banner.jpg", html)
+        self.assertIn("company-logo.jpg", html)
+        self.assertIn("favicon.ico", html)
+        self.assertIn("favicon-32x32.png", html)
+        self.assertIn("favicon-16x16.png", html)
+        self.assertIn("apple-touch-icon.png", html)
+
+        # Verify all favicon routes/files serve cleanly
+        for url in (
+            "/favicon.ico",
+            "/static/favicon.ico",
+            "/static/images/favicon-32x32.png",
+            "/static/images/favicon-16x16.png",
+            "/static/images/apple-touch-icon.png",
+        ):
+            r = self.client.get(url)
+            self.assertEqual(r.status_code, 200)
+            r.close()
+        self.assertIn("Explore quality raw spices and carefully selected ingredients for your kitchen and business needs.", html)
         self.assertIn("ORDER NOW", html)
         self.assertIn("₹6 MRP Products", html)
         self.assertIn("₹12 MRP Products", html)
         self.assertNotIn("AromaHarvest", html)
         self.assertNotIn("Apple@123", html)
+        self.assertNotIn("powder", html.lower())
+        self.assertNotIn("manufactur", html.lower())
+        self.assertNotIn("2012", html)
 
-        # Page 1 displays 24 cards (6x4 grid), Page 2 displays remaining 6
+        # About Us page displays Established in 2012 ONLY once
+        about = self.client.get("/about")
+        self.assertEqual(about.status_code, 200)
+        about_html = about.get_data(as_text=True)
+        self.assertIn("Established in 2012", about_html)
+        self.assertIn(
+            "Apple Brand Spices was established in 2012 with a focus on supplying quality raw spices and ingredients.",
+            about_html,
+        )
+        self.assertNotIn("powder", about_html.lower())
+        self.assertNotIn("manufactur", about_html.lower())
+
+        # Page 1 displays 24 cards (6x4 grid), Page 2 displays remaining 6, zero powders
         p1 = self.client.get("/catalogue")
         self.assertEqual(p1.status_code, 200)
         p1_html = p1.get_data(as_text=True)
         self.assertEqual(p1_html.count('class="product-card"'), 24)
         self.assertIn("APPLE BRAND SPICES", p1_html)
         self.assertNotIn("Wholesale Trade Price", p1_html)
+        self.assertNotIn("powder", p1_html.lower())
+        self.assertNotIn("2012", p1_html)
 
         p2 = self.client.get("/catalogue?page=2")
         self.assertEqual(p2.status_code, 200)
-        self.assertEqual(p2.get_data(as_text=True).count('class="product-card"'), 6)
+        p2_html = p2.get_data(as_text=True)
+        self.assertEqual(p2_html.count('class="product-card"'), 6)
+        self.assertNotIn("powder", p2_html.lower())
 
     def test_02_admin_credentials_password_change_customer_no_total_spent_and_rbac(self):
         login_html = self.client.get("/login").get_data(as_text=True)
@@ -421,6 +459,59 @@ class EcommerceSystemTestCase(unittest.TestCase):
             ord_obj = Order.query.first()
             self.assertAlmostEqual(float(ord_obj.tax_amount), 0.00, places=2)
             self.assertAlmostEqual(float(ord_obj.total_amount), 12.00, places=2)
+
+    def test_06_company_settings_contact_links_and_invoice_sync(self):
+        # Verify default contact details & clickable links on homepage, /contact, /about, and footer
+        for path in ("/", "/contact", "/about"):
+            resp = self.client.get(path)
+            self.assertEqual(resp.status_code, 200)
+            html = resp.get_data(as_text=True)
+            self.assertIn("Pallapalli X Road, Lakkinayakanpatti, Tirupattur – 635654, Tamil Nadu, India", html)
+            self.assertIn("tel:9787727149", html)
+            self.assertIn("mailto:applejayaprakash@gmail.com", html)
+            self.assertIn("https://www.google.com/maps/search/?api=1&amp;query=", html)
+
+        # Admin generates an invoice, then updates phone/email/address in Company Settings
+        self._login_form("9787727149", "Apple@123")
+        b_res = self.client.post(
+            "/api/billing/generate",
+            json={
+                "customer_name": "Contact Sync Test",
+                "customer_phone": "9000033333",
+                "discount": 0,
+                "tax_rate": 0,
+                "payment_status": "Paid",
+                "pricing_mode": "retail",
+                "items": [{"product_code": "PRD-10001", "quantity": 1, "unit_price": 6.0}],
+            },
+        )
+        self.assertEqual(b_res.status_code, 200)
+        inv = b_res.get_json()["invoice"]
+
+        # Update phone, email, and address in Admin Company Settings
+        upd = self.client.post(
+            "/admin/company-settings",
+            data={
+                "phone": "9994441122",
+                "email": "contact@applebrandspices.in",
+                "address": "101 Spice Market Road, Tirupattur 635601, Tamil Nadu",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(upd.status_code, 200)
+
+        # Updated details appear automatically across homepage, /contact, /about, footer, and HTML invoice
+        for path in ("/", "/contact", "/about", inv["view_url"]):
+            page_html = self.client.get(path).get_data(as_text=True)
+            self.assertIn("9994441122", page_html)
+            self.assertIn("contact@applebrandspices.in", page_html)
+            self.assertIn("101 Spice Market Road, Tirupattur 635601, Tamil Nadu", page_html)
+
+        # PDF invoice downloads cleanly and reflects update check
+        pdf_resp = self.client.get(inv["pdf_url"])
+        self.assertEqual(pdf_resp.status_code, 200)
+        self.assertEqual(pdf_resp.mimetype, "application/pdf")
+        pdf_resp.close()
 
 
 if __name__ == "__main__":

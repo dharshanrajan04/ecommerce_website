@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<section class="section section-white" style="padding:52px 0;">
+  <div class="container">
+    <div class="grid-2" style="align-items:center;gap:42px;">
+      <div>
+        <span class="status-badge" style="background:var(--emerald-600);color:#fff;margin-bottom:12px;">
+          Established in 2012
+        </span>
+        <h1 class="section-title" style="font-size:32px;margin-bottom:14px;">About {{ company.name }}</h1>
+        <p style="color:var(--slate-800);font-size:16.5px;font-weight:600;line-height:1.65;margin:0 0 14px;">
+          Apple Brand Spices was established in 2012 with a focus on supplying quality raw spices and ingredients.
+        </p>
+        <p style="color:var(--slate-600);font-size:15px;line-height:1.75;margin:0 0 18px;">
+          Apple Brand Spices is a raw spices and ingredients supply company offering a wide range of quality whole spices and selected ingredients for retail and wholesale customers. We focus on product quality, consistency and reliable supply to meet our customers' requirements.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+          <span class="status-badge" style="background:var(--blue-50);color:var(--blue-700);padding:6px 12px;">"{{ company.slogan_main }}"</span>
+          <span class="status-badge" style="background:var(--emerald-50);color:var(--emerald-700);padding:6px 12px;">"{{ company.slogan_second }}"</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;">
+          <a href="{{ url_for('products.catalogue') }}" class="btn btn-success btn-lg">ORDER NOW &rarr;</a>
+          <a href="{{ url_for('products.contact') }}" class="btn btn-primary btn-lg">Contact Us</a>
+        </div>
+        <div style="margin-top:20px;padding:14px 16px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:10px;font-size:13.5px;display:flex;flex-direction:column;gap:6px;">
+          <div><strong>Address:</strong> <a href="{{ company.maps_url }}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-700);text-decoration:underline;">{{ company.address }}</a></div>
+          <div><strong>Mobile:</strong> <a href="{{ company.tel_href }}" style="color:var(--blue-700);text-decoration:underline;">{{ company.phone }}</a> &bull; <strong>Email:</strong> <a href="mailto:{{ company.email }}" style="color:var(--blue-700);text-decoration:underline;">{{ company.email }}</a></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:16px;">
+        <div class="card card-pad" style="border-top:3px solid var(--blue-600);">
+          <div style="font-size:19px;font-weight:800;color:var(--blue-600);">Whole Raw Spices</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Pure Origin Selection</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Black Pepper, White Pepper, Cardamom, Cumin Seeds, Cinnamon, Cloves, Star Anise, and Bay Leaves.</p>
+        </div>
+        <div class="card card-pad" style="border-top:3px solid var(--emerald-600);">
+          <div style="font-size:19px;font-weight:800;color:var(--emerald-600);">Selected Ingredients</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Cleanly Graded</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Cashew Nuts, Dry Grapes (Raisins), Coriander Seeds, Fennel Seeds, Mustard Seeds, and Fenugreek.</p>
+        </div>
+        <div class="card card-pad" style="border-top:3px solid var(--emerald-600);">
+          <div style="font-size:19px;font-weight:800;color:var(--emerald-600);">Retail Packs</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Dynamic MRP Tiers</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Hygienically packed raw spices and ingredients organized across transparent MRP categories.</p>
+        </div>
+        <div class="card card-pad" style="border-top:3px solid var(--rose-600);">
+          <div style="font-size:19px;font-weight:800;color:var(--rose-600);">Wholesale Supply</div>
+          <h4 style="margin:6px 0 4px;color:var(--navy-900);">Consistent Trade Delivery</h4>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">Dedicated wholesale dealer accounts for reliable bulk supply to retail stores and distributors.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-kicker">Available Categories</div>
+        <h2 class="section-title">Raw Spices &amp; Ingredients Categories</h2>
+      </div>
+      <a href="{{ url_for('products.catalogue') }}" class="btn btn-primary">Browse All Products &rarr;</a>
+    </div>
+    <div class="grid-5">
+      {% for cat in categories %}
+        <a href="{{ url_for('products.catalogue', category=cat.slug) }}" class="card card-pad" style="border-left:4px solid var(--blue-600);">
+          <span class="status-badge" style="background:var(--rose-600);color:#fff;margin-bottom:8px;">
+            MRP &#8377;{{ "%.0f"|format(cat.mrp_value) if cat.mrp_value == cat.mrp_value|int else "%.2f"|format(cat.mrp_value) }}
+          </span>
+          <h3 style="margin:6px 0 6px;font-size:17px;color:var(--navy-900);">{{ cat.name }}</h3>
+          <p style="margin:0;font-size:13px;color:var(--slate-600);">{{ cat.description or 'Explore raw spices and ingredients in this category.' }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

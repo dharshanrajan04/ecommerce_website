@@ -19,7 +19,7 @@ from sqlalchemy import func, or_
 from database.db import db
 from models.order import ORDER_STATUSES, Invoice, Order, OrderItem, Payment
 from models.product import Category, Product, slugify
-from models.user import AdminUser, CustomerAddress, User, WholesaleDealer
+from models.user import AdminUser, CompanySetting, CustomerAddress, User, WholesaleDealer
 from utils.image_utils import generate_product_placeholder, save_uploaded_product_image
 from utils.security import is_valid_phone, normalize_phone, role_required
 
@@ -837,3 +837,43 @@ def change_password():
         return redirect(url_for("admin.dashboard"))
 
     return render_template("admin/change_password.html")
+
+
+# ---------------------------------------------------------------------------
+# COMPANY CONTACT SETTINGS (Single Source of Truth)
+# ---------------------------------------------------------------------------
+@admin_bp.route("/company-settings", methods=["GET", "POST"])
+@role_required("admin")
+def company_settings():
+    setting = CompanySetting.query.first()
+    if not setting:
+        setting = CompanySetting(
+            company_name=current_app.config["COMPANY_NAME"],
+            phone=current_app.config["COMPANY_PHONE"],
+            email=current_app.config["COMPANY_EMAIL"],
+            address=current_app.config["COMPANY_ADDRESS"],
+        )
+        db.session.add(setting)
+        db.session.commit()
+
+    if request.method == "POST":
+        phone = (request.form.get("phone") or "").strip()
+        email = (request.form.get("email") or "").strip()
+        address = (request.form.get("address") or "").strip()
+
+        if not phone or not email or not address:
+            flash("Phone number, email address, and company address are all required.", "danger")
+            return render_template("admin/company_settings.html", setting=setting), 400
+        if "@" not in email or "." not in email:
+            flash("Please enter a valid company email address.", "danger")
+            return render_template("admin/company_settings.html", setting=setting), 400
+
+        setting.phone = phone
+        setting.email = email
+        setting.address = address
+        setting.updated_at = _utc_now()
+        db.session.commit()
+        flash("Company contact details updated across website pages and invoices.", "success")
+        return redirect(url_for("admin.company_settings"))
+
+    return render_template("admin/company_settings.html", setting=setting)

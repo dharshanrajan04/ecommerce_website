@@ -18,7 +18,7 @@ Open `http://127.0.0.1:5000` in your browser.
 | Admin ID | Name | Department | Default Password |
 | :--- | :--- | :--- | :--- |
 | `9787727149` | Primary Administrator | Executive Operations | `Apple@123` |
-| `ADM-102` | Priya Deshmukh | Spice Processing & Inventory | `MeridianAdmin#102` |
+| `ADM-102` | Priya Deshmukh | Spice Grading & Inventory | `MeridianAdmin#102` |
 | `ADM-103` | Vikram Kulkarni | Wholesale & Billing | `MeridianAdmin#103` |
 
 ## Authentication Flows

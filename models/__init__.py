@@ -1,4 +1,4 @@
-from models.user import User, AdminUser, WholesaleDealer, CustomerAddress
+from models.user import User, AdminUser, WholesaleDealer, CustomerAddress, CompanySetting
 from models.product import Category, Product, slugify
 from models.order import (
     Cart,
@@ -15,6 +15,7 @@ __all__ = [
     "AdminUser",
     "WholesaleDealer",
     "CustomerAddress",
+    "CompanySetting",
     "Category",
     "Product",
     "slugify",
