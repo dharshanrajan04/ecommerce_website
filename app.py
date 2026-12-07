@@ -31,7 +31,7 @@ def create_app(config_override: dict | None = None) -> Flask:
     app.config.from_object(Config)
     if config_override:
         app.config.update(config_override)
-    @app.route("/google3985d111664be513.html")
+    @app.route("/NEW_GOOGLE_VERIFICATION_FILE.html")
     def google_verification():
         return send_from_directory(
             os.path.join(app.root_path, "templates"),
