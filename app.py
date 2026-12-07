@@ -1,3 +1,4 @@
+
 import os
 from dotenv import load_dotenv
 from flask import Flask, render_template, send_from_directory
@@ -7,7 +8,6 @@ from config import Config
 from database.db import db, init_db
 from models.user import User
 from utils.security import get_cart_count, get_company_profile
-from flask import send_from_directory
 
 load_dotenv()
 
@@ -29,14 +29,25 @@ def load_user(user_id):
 def create_app(config_override: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(Config)
+
     if config_override:
         app.config.update(config_override)
+
+    # Google Search Console verification
+    @app.route("/google3985d111664be513.html")
+    def google_verification():
+        return send_from_directory(
+            os.path.join(app.root_path, "templates"),
+            "google3985d111664be513.html"
+        )
+
     @app.route("/google723c139b68515bb5.html")
-def google_verification_new():
-    return send_from_directory(
-        os.path.join(app.root_path, "templates"),
-        "google723c139b68515bb5.html"
-    )
+    def google_verification_new():
+        return send_from_directory(
+            os.path.join(app.root_path, "templates"),
+            "google723c139b68515bb5.html"
+        )
+
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
@@ -90,4 +101,4 @@ app = create_app()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="127.0.0.1", port=port, debug=False)
+    app.run(host="0.0.0.0", port=port, debug=False)
