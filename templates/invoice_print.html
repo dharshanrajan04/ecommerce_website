@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice {{ invoice.invoice_number }} | {{ company.name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body style="background:#fff;padding:28px;">
+  <div style="max-width:860px;margin:0 auto;border:1px solid var(--slate-300);border-radius:10px;padding:30px;">
+    <div class="no-print" style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:20px;">
+      <button onclick="window.print()" class="btn btn-navy btn-sm">Print Invoice</button>
+      <a href="{{ url_for('orders.download_invoice_pdf', invoice_number=invoice.invoice_number) }}" class="btn btn-primary btn-sm">Download PDF</a>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--navy-900);padding-bottom:16px;margin-bottom:20px;gap:20px;flex-wrap:wrap;">
+      <div style="display:flex;gap:14px;align-items:center;">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ company.short_name }}" style="width:54px;height:54px;border-radius:8px;">
+        <div>
+          <h1 style="margin:0;font-size:20px;color:var(--navy-900);">{{ company.name }}</h1>
+          <div style="font-size:12.5px;color:var(--slate-600);">{{ company.address }}</div>
+          <div style="font-size:12.5px;color:var(--slate-600);">{{ company.phone }} &bull; {{ company.email }}{% if company.gstin %} &bull; GSTIN: {{ company.gstin }}{% endif %}</div>
+        </div>
+      </div>
+
+      <div style="text-align:right;">
+        <div style="font-size:18px;font-weight:800;color:var(--navy-900);">TAX INVOICE</div>
+        <div style="font-size:13px;">Invoice #: <strong>{{ invoice.invoice_number }}</strong></div>
+        <div style="font-size:13px;">Date: {{ invoice.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+        <div style="font-size:13px;">Payment Status: <strong>{{ invoice.payment_status }}</strong></div>
+      </div>
+    </div>
+
+    <div style="background:var(--slate-50);border:1px solid var(--slate-200);border-radius:8px;padding:14px;margin-bottom:20px;">
+      <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--slate-500);">Billed To</div>
+      <div style="font-size:14px;font-weight:700;color:var(--navy-900);">{{ invoice.customer_name }}</div>
+      <div style="font-size:13px;color:var(--slate-600);">Phone: {{ invoice.customer_phone }}</div>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:20px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td><strong>{{ item.product_code }}</strong></td>
+              <td>{{ item.product_name }}</td>
+              <td class="tabular">{{ item.quantity }}</td>
+              <td class="tabular">&#8377;{{ "%.2f"|format(item.unit_price) }}</td>
+              <td class="tabular"><strong>&#8377;{{ "%.2f"|format(item.subtotal) }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <div style="width:290px;display:flex;flex-direction:column;gap:8px;font-size:14px;">
+        <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><strong class="tabular">&#8377;{{ "%.2f"|format(invoice.subtotal) }}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Discount</span><strong class="tabular">- &#8377;{{ "%.2f"|format(invoice.discount) }}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Tax ({{ "%.1f"|format(invoice.tax_rate) }}%)</span><strong class="tabular">&#8377;{{ "%.2f"|format(invoice.tax_amount) }}</strong></div>
+        <div style="display:flex;justify-content:space-between;background:var(--navy-900);color:#fff;padding:10px 12px;border-radius:6px;font-size:16px;">
+          <strong>Grand Total</strong>
+          <strong class="tabular">&#8377;{{ "%.2f"|format(invoice.grand_total) }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

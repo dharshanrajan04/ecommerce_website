@@ -1,0 +1,94 @@
+{% extends "wholesale/layout.html" %}
+{% block title %}Wholesale Bulk Procurement{% endblock %}
+{% block page_title %}Bulk Wholesale Catalogue{% endblock %}
+
+{% block content %}
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Business Account</div>
+    <div class="kpi-value" style="font-size:18px;">{{ dealer.business_name }}</div>
+    <div class="kpi-sub">Dealer ID: {{ dealer.dealer_id }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Bulk Orders</div>
+    <div class="kpi-value tabular">{{ total_orders }}</div>
+    <div class="kpi-sub">{{ active_orders }} active order(s)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Procurement</div>
+    <div class="kpi-value tabular">&#8377;{{ "%.2f"|format(total_spend) }}</div>
+    <div class="kpi-sub">Cumulative trade value</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Pricing Tier</div>
+    <div class="kpi-value" style="font-size:18px;color:var(--emerald-600);">Authorized Wholesale</div>
+    <div class="kpi-sub">MOQ rules enforced per SKU</div>
+  </div>
+</div>
+
+<form method="GET" action="{{ url_for('wholesale.dashboard') }}" class="filter-bar">
+  <div class="filter-group">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search SKU, Product Name, or Product ID..." class="form-control" style="max-width:340px;">
+    <select name="category" class="form-select" style="max-width:240px;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if selected_category and selected_category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-navy">Search</button>
+    {% if search_q or selected_category %}
+      <a href="{{ url_for('wholesale.dashboard') }}" class="btn btn-outline">Reset</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="grid-4">
+  {% for prod in products %}
+    <article class="product-card">
+      <div class="product-thumb">
+        <img src="{{ url_for('static', filename=prod.image_path) }}" alt="{{ prod.name }}">
+        <span class="mrp-badge tabular">MRP &#8377;{{ "%.0f"|format(prod.mrp) if prod.mrp == prod.mrp|int else "%.2f"|format(prod.mrp) }}</span>
+        <span class="product-code-tag">{{ prod.product_code }}</span>
+      </div>
+      <div class="product-body">
+        <span class="product-cat">{{ prod.category_name }}</span>
+        <h3 class="product-name">{{ prod.name }}</h3>
+        <p class="product-desc">{{ prod.description }}</p>
+
+        <div style="padding:8px 10px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:6px;margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="font-size:11px;color:var(--slate-500);font-weight:700;">WHOLESALE PRICE</span>
+            <span class="product-price tabular">&#8377;{{ "%.2f"|format(prod.price) }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px;">
+            <span style="color:var(--indigo-600);font-weight:700;">Min Qty: {{ prod.min_wholesale_qty }}</span>
+            <span style="color:var(--slate-600);">Stock: <strong>{{ prod.stock }}</strong></span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;margin-top:8px;align-items:center;">
+          <input
+            type="number"
+            id="wqty-{{ prod.id }}"
+            class="form-control tabular"
+            style="width:82px;padding:6px 8px;font-size:13px;"
+            value="{{ prod.min_wholesale_qty }}"
+            min="{{ prod.min_wholesale_qty }}"
+            max="{{ prod.stock }}"
+            {% if prod.stock < prod.min_wholesale_qty %}disabled{% endif %}>
+          <button
+            type="button"
+            class="btn btn-primary"
+            style="flex:1;padding:8px 8px;font-size:12px;"
+            onclick="addToCartAjax({{ prod.id }}, document.getElementById('wqty-{{ prod.id }}').value)"
+            {% if prod.stock < prod.min_wholesale_qty %}disabled{% endif %}>
+            {% if prod.stock < prod.min_wholesale_qty %}Stock &lt; MOQ{% else %}Add Bulk{% endif %}
+          </button>
+        </div>
+      </div>
+    </article>
+  {% else %}
+    <div class="card card-pad" style="grid-column:1/-1;text-align:center;">No wholesale products found.</div>
+  {% endfor %}
+</div>
+{% endblock %}

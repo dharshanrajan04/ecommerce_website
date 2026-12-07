@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Wholesale Dealer Portal{% endblock %} | {{ company.short_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="portal-shell">
+    <aside class="portal-sidebar">
+      <div class="portal-brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo">
+        <div>
+          <strong>{{ company.short_name }}</strong>
+          <span>Wholesale Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('wholesale.dashboard') }}" class="sidebar-link {% if request.endpoint == 'wholesale.dashboard' %}active{% endif %}">Bulk Catalogue</a>
+        <a href="{{ url_for('orders.view_cart') }}" class="sidebar-link">
+          <span>Wholesale Cart</span>
+          <span class="badge-count js-cart-count">{{ cart_count }}</span>
+        </a>
+        <a href="{{ url_for('wholesale.billing') }}" class="sidebar-link {% if request.endpoint == 'wholesale.billing' %}active{% endif %}">Customer Billing</a>
+        <a href="{{ url_for('wholesale.orders') }}" class="sidebar-link {% if request.endpoint == 'wholesale.orders' %}active{% endif %}">Bulk Orders &amp; Invoices</a>
+        <a href="{{ url_for('wholesale.profile') }}" class="sidebar-link {% if request.endpoint == 'wholesale.profile' %}active{% endif %}">Business Profile &amp; Addresses</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('products.home') }}" class="sidebar-link">Public Website</a>
+        <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="color:#fda4af;">Sign Out</a>
+      </div>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div>
+          <strong style="font-size:16px;color:var(--navy-900);">{% block page_title %}Wholesale Trade Workspace{% endblock %}</strong>
+          <div style="font-size:12px;color:var(--slate-500);">
+            {{ dealer.business_name }} &bull; Dealer ID: <strong>{{ dealer.dealer_id }}</strong>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <a href="{{ url_for('wholesale.billing') }}" class="btn btn-outline btn-sm">+ New Customer Bill</a>
+          <a href="{{ url_for('orders.view_cart') }}" class="btn btn-primary btn-sm">Wholesale Cart (<span class="js-cart-count">{{ cart_count }}</span>)</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-container">
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">
+                <span>{{ msg }}</span>
+                <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="portal-content">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

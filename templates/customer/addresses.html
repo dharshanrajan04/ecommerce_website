@@ -1,0 +1,117 @@
+{% extends "customer/layout.html" %}
+{% block title %}Delivery Addresses{% endblock %}
+{% block page_title %}Manage Delivery Addresses{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="grid-template-columns:1fr 1.15fr;align-items:start;">
+  <!-- Add New Address Form -->
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Add New Delivery Address</h2>
+    <form method="POST" action="{{ url_for('customer.add_address') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label class="form-label">Customer Name *</label><input type="text" name="recipient_name" value="{{ current_user.full_name }}" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Mobile Number *</label><input type="text" name="mobile_number" value="{{ current_user.phone or '' }}" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">House Number *</label><input type="text" name="house_number" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Street Name *</label><input type="text" name="street_name" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Area *</label><input type="text" name="area" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">City *</label><input type="text" name="city" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">State *</label><input type="text" name="state" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">PIN Code *</label><input type="text" name="pin_code" class="form-control" required></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Instructions (Optional)</label>
+        <input type="text" name="delivery_instructions" class="form-control" placeholder="Landmark, gate code, etc.">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:16px;">
+        <input type="checkbox" name="is_default"> Set as default address
+      </label>
+      <button type="submit" class="btn btn-primary">Save Address</button>
+    </form>
+  </div>
+
+  <!-- Saved Addresses List -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+    {% for addr in addresses %}
+      <div class="card card-pad">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <strong>{{ addr.recipient_name }}</strong> &bull; {{ addr.mobile_number }}
+            {% if addr.is_default %}
+              <span class="status-badge status-Confirmed" style="margin-left:6px;">Default</span>
+            {% endif %}
+            <p style="margin:6px 0;font-size:13.5px;color:var(--slate-700);">{{ addr.formatted_line() }}</p>
+            {% if addr.delivery_instructions %}
+              <p style="margin:0;font-size:12.5px;color:var(--slate-500);">Instructions: {{ addr.delivery_instructions }}</p>
+            {% endif %}
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            {% if not addr.is_default %}
+              <form method="POST" action="{{ url_for('customer.set_default_address', addr_id=addr.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-xs">Set Default</button>
+              </form>
+            {% endif %}
+            <button type="button" class="btn btn-outline btn-xs" onclick="openEditAddr({{ addr.to_dict()|tojson }})">Edit</button>
+            <form method="POST" action="{{ url_for('customer.delete_address', addr_id=addr.id) }}" onsubmit="return confirm('Delete this address?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="card card-pad" style="text-align:center;">No saved delivery addresses yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Edit Address Modal -->
+<div class="modal-backdrop" id="editAddrModal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Edit Delivery Address</h3>
+      <button type="button" class="alert-close" onclick="closeModal('editAddrModal')">&times;</button>
+    </div>
+    <form method="POST" id="editAddrForm" class="modal-body">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label class="form-label">Customer Name *</label><input type="text" name="recipient_name" id="eaName" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Mobile Number *</label><input type="text" name="mobile_number" id="eaPhone" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">House Number *</label><input type="text" name="house_number" id="eaHouse" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Street Name *</label><input type="text" name="street_name" id="eaStreet" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Area *</label><input type="text" name="area" id="eaArea" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">City *</label><input type="text" name="city" id="eaCity" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">State *</label><input type="text" name="state" id="eaState" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">PIN Code *</label><input type="text" name="pin_code" id="eaPin" class="form-control" required></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Instructions</label>
+        <input type="text" name="delivery_instructions" id="eaInstr" class="form-control">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:14px;">
+        <input type="checkbox" name="is_default" id="eaDefault"> Default address
+      </label>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function openEditAddr(addr) {
+  document.getElementById("editAddrForm").action = "/customer/addresses/edit/" + addr.id;
+  document.getElementById("eaName").value = addr.recipient_name;
+  document.getElementById("eaPhone").value = addr.mobile_number;
+  document.getElementById("eaHouse").value = addr.house_number;
+  document.getElementById("eaStreet").value = addr.street_name;
+  document.getElementById("eaArea").value = addr.area;
+  document.getElementById("eaCity").value = addr.city;
+  document.getElementById("eaState").value = addr.state;
+  document.getElementById("eaPin").value = addr.pin_code;
+  document.getElementById("eaInstr").value = addr.delivery_instructions || "";
+  document.getElementById("eaDefault").checked = Boolean(addr.is_default);
+  openModal("editAddrModal");
+}
+</script>
+{% endblock %}

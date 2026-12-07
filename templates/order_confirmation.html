@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed - {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding:46px 0 64px;">
+  <div class="container" style="max-width:860px;">
+    <div class="card card-pad" style="padding:34px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--slate-200);padding-bottom:20px;margin-bottom:22px;">
+        <div>
+          <span class="status-badge status-Delivered" style="margin-bottom:8px;">Order Confirmed Successfully</span>
+          <h1 style="margin:0;font-size:26px;color:var(--navy-900);">Thank You! Order {{ order.order_number }}</h1>
+          <p style="margin:4px 0 0;color:var(--slate-600);font-size:14px;">
+            Placed on {{ order.created_at.strftime('%d %b %Y, %I:%M %p') }} &bull; Payment: Cash on Delivery (COD)
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          {% if invoice %}
+            <a href="{{ url_for('orders.download_invoice_pdf', invoice_number=invoice.invoice_number) }}" class="btn btn-navy">Download PDF Invoice</a>
+            <a href="{{ url_for('orders.view_invoice_html', invoice_number=invoice.invoice_number) }}" target="_blank" class="btn btn-outline">Print Invoice</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:20px;margin-bottom:22px;">
+        <div style="padding:14px;background:var(--slate-50);border-radius:8px;border:1px solid var(--slate-200);">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--slate-500);margin-bottom:6px;">Delivery Details</div>
+          <div style="font-size:13.5px;">
+            <strong>{{ shipping.get('recipient_name', '') }}</strong><br>
+            {% if shipping.get('business_name') %}{{ shipping.get('business_name') }}<br>{% endif %}
+            Phone: {{ shipping.get('mobile_number', '') }}<br>
+            {% if shipping.get('formatted_address') %}
+              {{ shipping.get('formatted_address') }}
+            {% else %}
+              {{ shipping.get('house_number', '') }}, {{ shipping.get('street_name', '') }}, {{ shipping.get('area', '') }}, {{ shipping.get('city', '') }}, {{ shipping.get('state', '') }} - {{ shipping.get('pin_code', '') }}
+            {% endif %}
+          </div>
+        </div>
+        <div style="padding:14px;background:var(--slate-50);border-radius:8px;border:1px solid var(--slate-200);">
+          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--slate-500);margin-bottom:6px;">Order Status</div>
+          <div><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></div>
+          <div style="margin-top:8px;font-size:13.5px;">
+            Order Type: <strong>{{ order.order_type|title }}</strong><br>
+            Total Payable (COD): <strong class="tabular">&#8377;{{ "%.2f"|format(order.total_amount) }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:22px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product ID</th>
+              <th>Product Name</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items %}
+              <tr>
+                <td><strong>{{ item.product_code }}</strong></td>
+                <td>{{ item.product_name }}</td>
+                <td class="tabular">{{ item.quantity }}</td>
+                <td class="tabular">&#8377;{{ "%.2f"|format(item.unit_price) }}</td>
+                <td class="tabular"><strong>&#8377;{{ "%.2f"|format(item.line_total) }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <a href="{{ url_for('wholesale.orders') if current_user.role == 'wholesale' else url_for('customer.orders') }}" class="btn btn-primary">
+          View Order History &amp; Tracking
+        </a>
+        <a href="{{ url_for('products.catalogue') }}" class="btn btn-outline">Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

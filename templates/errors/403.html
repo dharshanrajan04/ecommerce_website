@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Access Denied{% endblock %}
+{% block content %}
+<div class="container" style="padding:72px 24px;text-align:center;max-width:620px;">
+  <div class="card card-pad" style="padding:40px;">
+    <div style="font-size:46px;font-weight:800;color:var(--rose-600);">403</div>
+    <h1 style="margin:6px 0 10px;color:var(--navy-900);">Access Restricted</h1>
+    <p style="color:var(--slate-600);margin:0 0 22px;">
+      You do not have permission to access this portal route with your current account role.
+    </p>
+    <a href="{{ url_for('products.home') }}" class="btn btn-navy">Return to Homepage</a>
+  </div>
+</div>
+{% endblock %}

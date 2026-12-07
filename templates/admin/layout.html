@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Admin Console{% endblock %} | {{ company.short_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="portal-shell">
+    <aside class="portal-sidebar">
+      <div class="portal-brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo">
+        <div>
+          <strong>{{ company.short_name }}</strong>
+          <span>Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Dashboard Overview</a>
+        <a href="{{ url_for('admin.products') }}" class="sidebar-link {% if request.endpoint == 'admin.products' %}active{% endif %}">Product Management</a>
+        <a href="{{ url_for('admin.categories') }}" class="sidebar-link {% if request.endpoint == 'admin.categories' %}active{% endif %}">Categories</a>
+        <a href="{{ url_for('admin.orders') }}" class="sidebar-link {% if request.endpoint in ('admin.orders', 'admin.order_detail') %}active{% endif %}">Order Management</a>
+        <a href="{{ url_for('billing.billing_page') }}" class="sidebar-link {% if request.endpoint == 'billing.billing_page' %}active{% endif %}">Billing (Product ID)</a>
+        <a href="{{ url_for('admin.sales') }}" class="sidebar-link {% if request.endpoint == 'admin.sales' %}active{% endif %}">Sales &amp; Reports</a>
+        <a href="{{ url_for('admin.dealers') }}" class="sidebar-link {% if request.endpoint in ('admin.dealers', 'admin.dealer_detail') %}active{% endif %}">Wholesale Dealers</a>
+        <a href="{{ url_for('admin.customers') }}" class="sidebar-link {% if request.endpoint in ('admin.customers', 'admin.customer_detail') %}active{% endif %}">Customers</a>
+        <a href="{{ url_for('admin.change_password') }}" class="sidebar-link {% if request.endpoint == 'admin.change_password' %}active{% endif %}">Change Password</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="{{ url_for('products.home') }}" class="sidebar-link">Public Storefront</a>
+        <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="color:#fda4af;">Sign Out</a>
+      </div>
+    </aside>
+
+    <div class="portal-main">
+      <header class="portal-topbar">
+        <div>
+          <strong style="font-size:16px;color:var(--navy-900);">{% block page_title %}Executive Admin Overview{% endblock %}</strong>
+          <div style="font-size:12px;color:var(--slate-500);">
+            Administrator: <strong>{{ current_user.full_name }}</strong>
+            {% if current_user.admin_profile %}({{ current_user.admin_profile.admin_id }} &bull; {{ current_user.admin_profile.department }}){% endif %}
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <a href="{{ url_for('billing.billing_page') }}" class="btn btn-primary btn-sm">+ New POS Bill</a>
+          <a href="{{ url_for('products.catalogue') }}" class="btn btn-outline btn-sm">Live Catalogue</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-container">
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">
+                <span>{{ msg }}</span>
+                <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="portal-content">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

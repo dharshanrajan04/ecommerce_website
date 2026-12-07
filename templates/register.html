@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card-single">
+    <div style="text-align:center;margin-bottom:24px;">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="{{ company.short_name }} Logo" style="width:56px;height:56px;margin:0 auto 12px;border-radius:12px;">
+      <div style="font-size:13px;font-weight:800;color:var(--blue-700);letter-spacing:0.04em;margin-bottom:4px;">{{ company.name }}</div>
+      <h1 style="margin:0;font-size:24px;color:var(--navy-900);">Create Account</h1>
+      <div style="font-size:12px;color:var(--emerald-700);font-weight:600;margin-top:4px;">{{ company.slogan_main }} &bull; {{ company.slogan_second }}</div>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="regFullName">Full Name</label>
+        <input type="text" id="regFullName" name="full_name" value="{{ full_name or '' }}" class="form-control" placeholder="Enter your full name" required minlength="2">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regMobile">Mobile Number</label>
+        <input type="tel" id="regMobile" name="mobile_number" value="{{ mobile_number or '' }}" class="form-control" placeholder="Enter 10-digit mobile number" required minlength="10" maxlength="15">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regPass">Password</label>
+        <input type="password" id="regPass" name="password" class="form-control" placeholder="Create password (min 6 characters)" required minlength="6">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regConfirm">Confirm Password</label>
+        <input type="password" id="regConfirm" name="confirm_password" class="form-control" placeholder="Re-enter password" required minlength="6">
+      </div>
+
+      <button type="submit" class="btn btn-success btn-lg" style="width:100%;margin-top:8px;">
+        Create Account
+      </button>
+    </form>
+
+    <div class="login-links-row" style="justify-content:center;">
+      <a href="{{ url_for('auth.login') }}">Already have an account? Login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

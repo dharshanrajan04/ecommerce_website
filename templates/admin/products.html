@@ -1,0 +1,231 @@
+{% extends "admin/layout.html" %}
+{% block title %}Product Management{% endblock %}
+{% block page_title %}Spice Product Inventory &amp; MRP Pricing{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <form method="GET" action="{{ url_for('admin.products') }}" class="filter-group">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search Product ID, spice name, or keyword..." class="form-control" style="max-width:300px;">
+    <select name="category_id" class="form-select" style="max-width:220px;" onchange="this.form.submit()">
+      <option value="">All MRP Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if selected_cat_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+    {% if q or selected_cat_id %}
+      <a href="{{ url_for('admin.products') }}" class="btn btn-outline btn-sm">Reset</a>
+    {% endif %}
+  </form>
+  <button type="button" class="btn btn-primary" onclick="openModal('addProductModal')">+ Add New Product</button>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Product ID</th>
+        <th>Product Name</th>
+        <th>Category</th>
+        <th>MRP</th>
+        <th>Retail</th>
+        <th>Wholesale</th>
+        <th>MOQ</th>
+        <th>Stock</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+        <tr>
+          <td><img src="{{ url_for('static', filename=p.image_path) }}" alt="{{ p.name }}" style="width:48px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--slate-200);"></td>
+          <td><strong>{{ p.product_code }}</strong></td>
+          <td>
+            <strong>{{ p.name }}</strong>
+            {% if p.is_featured %}<span class="status-badge status-Confirmed" style="margin-left:4px;">Featured</span>{% endif %}
+          </td>
+          <td>{{ p.category.name if p.category else '-' }}</td>
+          <td class="tabular"><strong style="color:var(--rose-600);">&#8377;{{ "%.2f"|format(p.mrp) }}</strong></td>
+          <td class="tabular">&#8377;{{ "%.2f"|format(p.retail_price) }}</td>
+          <td class="tabular">&#8377;{{ "%.2f"|format(p.wholesale_price) }}</td>
+          <td class="tabular">{{ p.min_wholesale_qty }}</td>
+          <td class="tabular"><strong>{{ p.stock }}</strong></td>
+          <td>
+            <span class="status-badge {{ 'status-Active' if p.is_available else 'status-Disabled' }}">
+              {{ 'Available' if p.is_available else 'Hidden' }}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-xs" onclick="openEditProd({{ p.id }})">Edit</button>
+              <form method="POST" action="{{ url_for('admin.toggle_product', prod_id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-xs">{{ 'Disable' if p.is_available else 'Enable' }}</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.delete_product', prod_id=p.id) }}" onsubmit="return confirm('Delete product {{ p.product_code }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-xs">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="11" style="text-align:center;color:var(--slate-500);">No products found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-backdrop" id="addProductModal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Add New Spice Product</h3>
+      <button type="button" class="alert-close" onclick="closeModal('addProductModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('admin.add_product') }}" enctype="multipart/form-data" class="modal-body">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group">
+          <label class="form-label" for="addProdCode">Product ID (Editable / Custom) *</label>
+          <input type="text" id="addProdCode" name="product_code" value="{{ next_code }}" class="form-control" style="text-transform:uppercase;" required minlength="2">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addProdCat">MRP Category *</label>
+          <select name="category_id" id="addProdCat" class="form-select" onchange="syncAddMrp()" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" data-mrp="{{ cat.mrp_value|float }}">{{ cat.name }} (&#8377;{{ "%.0f"|format(cat.mrp_value) }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Product Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. Black Pepper Whole Pack" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description *</label>
+        <textarea name="description" rows="3" class="form-control" required></textarea>
+      </div>
+
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group"><label class="form-label">MRP (&#8377;) *</label><input type="number" step="0.01" min="0.01" name="mrp" id="addProdMrp" class="form-control tabular" required></div>
+        <div class="form-group"><label class="form-label">Retail Price (&#8377;) *</label><input type="number" step="0.01" min="0.01" name="retail_price" id="addProdRetail" class="form-control tabular" required></div>
+        <div class="form-group"><label class="form-label">Wholesale Price (&#8377;) *</label><input type="number" step="0.01" min="0.01" name="wholesale_price" class="form-control tabular" required></div>
+        <div class="form-group"><label class="form-label">Available Stock *</label><input type="number" min="0" name="stock" class="form-control tabular" value="250" required></div>
+        <div class="form-group"><label class="form-label">Min Wholesale Qty (MOQ) *</label><input type="number" min="1" name="min_wholesale_qty" class="form-control tabular" value="20" required></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Product Image (PNG, JPG, WEBP)</label>
+        <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp" class="form-control">
+      </div>
+
+      <div style="display:flex;gap:20px;margin-bottom:16px;font-size:13.5px;">
+        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" name="is_available" checked> Available for sale</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" name="is_featured"> Feature on homepage</label>
+      </div>
+      <button type="submit" class="btn btn-success">Save Product</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal-backdrop" id="editProductModal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Edit Product <span id="epCodeLabel"></span></h3>
+      <button type="button" class="alert-close" onclick="closeModal('editProductModal')">&times;</button>
+    </div>
+    <form method="POST" id="editProductForm" enctype="multipart/form-data" class="modal-body">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group">
+          <label class="form-label" for="epCode">Product ID *</label>
+          <input type="text" name="product_code" id="epCode" class="form-control" style="text-transform:uppercase;" required minlength="2">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="epCat">MRP Category *</label>
+          <select name="category_id" id="epCat" class="form-select" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" data-mrp="{{ cat.mrp_value|float }}">{{ cat.name }} (&#8377;{{ "%.0f"|format(cat.mrp_value) }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label" for="epName">Product Name *</label><input type="text" name="name" id="epName" class="form-control" required></div>
+      <div class="form-group"><label class="form-label" for="epDesc">Description *</label><textarea name="description" id="epDesc" rows="3" class="form-control" required></textarea></div>
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group"><label class="form-label" for="epMrp">MRP (&#8377;) *</label><input type="number" step="0.01" min="0.01" name="mrp" id="epMrp" class="form-control tabular" required></div>
+        <div class="form-group"><label class="form-label" for="epRetail">Retail Price (&#8377;) *</label><input type="number" step="0.01" min="0.01" name="retail_price" id="epRetail" class="form-control tabular" required></div>
+        <div class="form-group"><label class="form-label" for="epWholesale">Wholesale Price (&#8377;) *</label><input type="number" step="0.01" min="0.01" name="wholesale_price" id="epWholesale" class="form-control tabular" required></div>
+        <div class="form-group"><label class="form-label" for="epStock">Available Stock *</label><input type="number" min="0" name="stock" id="epStock" class="form-control tabular" required></div>
+        <div class="form-group"><label class="form-label" for="epMoq">Min Wholesale Qty *</label><input type="number" min="1" name="min_wholesale_qty" id="epMoq" class="form-control tabular" required></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Replace Product Image (Optional)</label>
+        <input type="file" name="image" accept=".png,.jpg,.jpeg,.webp" class="form-control">
+      </div>
+      <div style="display:flex;gap:20px;margin-bottom:16px;font-size:13.5px;">
+        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" name="is_available" id="epAvail"> Available for sale</label>
+        <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" name="is_featured" id="epFeatured"> Feature on homepage</label>
+      </div>
+      <button type="submit" class="btn btn-primary">Update Product</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const PRODUCTS_BY_ID = {
+  {% for p in products %}
+    {{ p.id }}: {
+      id: {{ p.id }},
+      code: {{ p.product_code|tojson }},
+      name: {{ p.name|tojson }},
+      desc: {{ p.description|tojson }},
+      cat_id: {{ p.category_id }},
+      mrp: {{ p.mrp|float }},
+      retail: {{ p.retail_price|float }},
+      wholesale: {{ p.wholesale_price|float }},
+      stock: {{ p.stock }},
+      moq: {{ p.min_wholesale_qty }},
+      avail: {{ p.is_available|tojson }},
+      featured: {{ p.is_featured|tojson }}
+    }{% if not loop.last %},{% endif %}
+  {% endfor %}
+};
+
+function syncAddMrp() {
+  const sel = document.getElementById("addProdCat");
+  if (!sel || !sel.selectedOptions.length) return;
+  const mrp = sel.selectedOptions[0].getAttribute("data-mrp");
+  if (mrp) {
+    document.getElementById("addProdMrp").value = mrp;
+    document.getElementById("addProdRetail").value = mrp;
+  }
+}
+document.addEventListener("DOMContentLoaded", syncAddMrp);
+
+function openEditProd(prodId) {
+  const p = PRODUCTS_BY_ID[prodId];
+  if (!p) return;
+  document.getElementById("editProductForm").action = "/admin/products/edit/" + p.id;
+  document.getElementById("epCodeLabel").textContent = p.code;
+  document.getElementById("epCode").value = p.code;
+  document.getElementById("epCat").value = p.cat_id;
+  document.getElementById("epName").value = p.name;
+  document.getElementById("epDesc").value = p.desc;
+  document.getElementById("epMrp").value = p.mrp;
+  document.getElementById("epRetail").value = p.retail;
+  document.getElementById("epWholesale").value = p.wholesale;
+  document.getElementById("epStock").value = p.stock;
+  document.getElementById("epMoq").value = p.moq;
+  document.getElementById("epAvail").checked = Boolean(p.avail);
+  document.getElementById("epFeatured").checked = Boolean(p.featured);
+  openModal("editProductModal");
+}
+</script>
+{% endblock %}

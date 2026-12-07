@@ -1,0 +1,70 @@
+{% extends "wholesale/layout.html" %}
+{% block title %}Business Profile{% endblock %}
+{% block page_title %}Dealer Profile &amp; Warehouse Delivery Addresses{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="align-items:start;">
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Registered Business Details</h2>
+    <form method="POST" action="{{ url_for('wholesale.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="update_business">
+      <div class="form-group">
+        <label class="form-label">Dealer ID</label>
+        <input type="text" value="{{ dealer.dealer_id }}" class="form-control" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dealer Name</label>
+        <input type="text" value="{{ dealer.dealer_name }}" class="form-control" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Business Name</label>
+        <input type="text" value="{{ dealer.business_name }}" class="form-control" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mobile Number *</label>
+        <input type="text" name="mobile_number" value="{{ dealer.mobile_number }}" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Registered Business Address *</label>
+        <textarea name="business_address" rows="3" class="form-control" required>{{ dealer.business_address }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-navy">Update Contact &amp; Address</button>
+    </form>
+  </div>
+
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Additional Warehouse / Site Addresses</h2>
+    <form method="POST" action="{{ url_for('wholesale.profile') }}" style="margin-bottom:20px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="add_address">
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group"><label class="form-label">Contact Person *</label><input type="text" name="recipient_name" value="{{ dealer.dealer_name }}" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Mobile Number *</label><input type="text" name="mobile_number" value="{{ dealer.mobile_number }}" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Plot / Building *</label><input type="text" name="house_number" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Street / Industrial Park *</label><input type="text" name="street_name" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Area *</label><input type="text" name="area" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">City *</label><input type="text" name="city" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">State *</label><input type="text" name="state" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">PIN Code *</label><input type="text" name="pin_code" class="form-control" required></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Unloading / Gate Instructions</label>
+        <input type="text" name="delivery_instructions" class="form-control">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;">
+        <input type="checkbox" name="is_default"> Set as default dispatch address
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Add Warehouse Address</button>
+    </form>
+
+    {% for addr in addresses %}
+      <div style="padding:10px 12px;border:1px solid var(--slate-200);border-radius:8px;margin-bottom:8px;font-size:13px;">
+        <strong>{{ addr.recipient_name }}</strong> ({{ addr.mobile_number }})
+        {% if addr.is_default %}<span class="status-badge status-Confirmed">Default</span>{% endif %}
+        <div style="color:var(--slate-600);margin-top:3px;">{{ addr.formatted_line() }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

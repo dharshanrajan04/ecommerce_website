@@ -1,0 +1,61 @@
+{% extends "wholesale/layout.html" %}
+{% block title %}Wholesale Orders{% endblock %}
+{% block page_title %}Bulk Order History &amp; Invoices{% endblock %}
+
+{% block content %}
+{% if orders %}
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    {% for ord in orders %}
+      <div class="card card-pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--slate-200);padding-bottom:12px;margin-bottom:14px;">
+          <div>
+            <strong style="font-size:16px;color:var(--navy-900);">{{ ord.order_number }}</strong>
+            <span style="font-size:12.5px;color:var(--slate-500);margin-left:8px;">{{ ord.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="status-badge status-{{ ord.status }}">{{ ord.status }}</span>
+            {% if ord.invoice %}
+              <a href="{{ url_for('orders.view_invoice_html', invoice_number=ord.invoice.invoice_number) }}" target="_blank" class="btn btn-outline btn-xs">View Invoice</a>
+              <a href="{{ url_for('orders.download_invoice_pdf', invoice_number=ord.invoice.invoice_number) }}" class="btn btn-navy btn-xs">Download PDF</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th>Bulk Qty</th>
+                <th>Wholesale Unit Price</th>
+                <th>Line Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in ord.items %}
+                <tr>
+                  <td><strong>{{ item.product_code }}</strong></td>
+                  <td>{{ item.product_name }}</td>
+                  <td class="tabular">{{ item.quantity }}</td>
+                  <td class="tabular">&#8377;{{ "%.2f"|format(item.unit_price) }}</td>
+                  <td class="tabular"><strong>&#8377;{{ "%.2f"|format(item.line_total) }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;font-size:15px;">
+          <span>Order Grand Total: <strong class="tabular" style="color:var(--navy-900);">&#8377;{{ "%.2f"|format(ord.total_amount) }}</strong></span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card card-pad" style="text-align:center;padding:48px;">
+    <h3 style="margin:0 0 8px;">No bulk orders placed yet</h3>
+    <a href="{{ url_for('wholesale.dashboard') }}" class="btn btn-primary">Browse Wholesale Catalogue</a>
+  </div>
+{% endif %}
+{% endblock %}

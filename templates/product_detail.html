@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} ({{ product.product_code }}){% endblock %}
+
+{% block content %}
+<section class="section" style="padding:36px 0 64px;">
+  <div class="container">
+    <div style="margin-bottom:18px;font-size:13.5px;color:var(--slate-600);">
+      <a href="{{ url_for('products.home') }}">Home</a> &rsaquo;
+      <a href="{{ url_for('products.catalogue') }}">Products</a> &rsaquo;
+      <span>{{ product.product_code }}</span>
+    </div>
+
+    <div class="card card-pad" style="padding:28px;">
+      <div class="grid-2" style="gap:36px;align-items:start;">
+        <div style="border:1px solid var(--slate-200);border-radius:12px;overflow:hidden;background:var(--slate-100);position:relative;">
+          <img src="{{ url_for('static', filename=product.image_path) }}" alt="{{ product.name }}" style="width:100%;aspect-ratio:4/3;object-fit:cover;">
+          <span class="mrp-badge tabular" style="font-size:13px;padding:5px 10px;">MRP &#8377;{{ "%.2f"|format(product.mrp) }}</span>
+        </div>
+
+        <div>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+            <span class="status-badge status-Confirmed">{{ product.category_name }}</span>
+            <span class="status-badge" style="background:var(--slate-100);color:var(--navy-900);">ID: {{ product.product_code }}</span>
+          </div>
+
+          <h1 style="margin:0 0 12px;font-size:28px;color:var(--navy-900);">{{ product.name }}</h1>
+          <p style="color:var(--slate-600);font-size:15px;line-height:1.7;margin:0 0 22px;">{{ product.description }}</p>
+
+          <div style="padding:18px;background:var(--blue-50);border:1px solid #bfdbfe;border-radius:10px;margin-bottom:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--blue-700);">
+                  {% if viewer_role == 'wholesale' %}Wholesale Trade Price{% else %}Selling Price{% endif %}
+                </div>
+                <div style="font-size:30px;font-weight:800;color:var(--navy-900);margin:4px 0;" class="tabular">
+                  &#8377;{{ "%.2f"|format(product.price) }}
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span class="status-badge" style="background:var(--rose-600);color:#fff;font-size:13px;padding:5px 12px;">
+                  MRP &#8377;{{ "%.2f"|format(product.mrp) }}
+                </span>
+              </div>
+            </div>
+            <div style="font-size:13px;color:var(--slate-700);margin-top:6px;">
+              {% if product.stock > 0 %}
+                <span class="stock-pill stock-in">Available Stock: {{ product.stock }} units</span>
+              {% else %}
+                <span class="stock-pill stock-out">Unavailable / Out of Stock</span>
+              {% endif %}
+              {% if viewer_role == 'wholesale' %}
+                &bull; Minimum Wholesale Qty: <strong>{{ product.min_wholesale_qty }} units</strong>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if product.stock > 0 and product.is_available %}
+            <form method="POST" action="{{ url_for('orders.add_to_cart') }}" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="product_id" value="{{ product.id }}">
+              <div style="width:140px;">
+                <label class="form-label" for="qtyInput">Quantity</label>
+                <input
+                  id="qtyInput"
+                  type="number"
+                  name="quantity"
+                  class="form-control tabular"
+                  value="{{ product.min_wholesale_qty if viewer_role == 'wholesale' else 1 }}"
+                  min="{{ product.min_wholesale_qty if viewer_role == 'wholesale' else 1 }}"
+                  max="{{ product.stock }}"
+                  required>
+              </div>
+              <button type="submit" class="btn btn-success btn-lg">Add to Cart</button>
+            </form>
+          {% else %}
+            <div class="alert alert-danger" style="box-shadow:none;">This product is currently out of stock.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+      <div style="margin-top:46px;">
+        <h2 class="section-title" style="font-size:22px;margin-bottom:18px;">Related Spice Products</h2>
+        <div class="grid-4">
+          {% for rel in related_products %}
+            <article class="product-card">
+              <div class="product-thumb">
+                <img src="{{ url_for('static', filename=rel.image_path) }}" alt="{{ rel.name }}">
+                <span class="mrp-badge tabular">MRP &#8377;{{ "%.0f"|format(rel.mrp) if rel.mrp == rel.mrp|int else "%.2f"|format(rel.mrp) }}</span>
+                <span class="product-code-tag">{{ rel.product_code }}</span>
+              </div>
+              <div class="product-body">
+                <span class="product-cat">{{ rel.category_name }}</span>
+                <h3 class="product-name">{{ rel.name }}</h3>
+                <div class="product-meta-row">
+                  <span class="product-price tabular">&#8377;{{ "%.2f"|format(rel.price) }}</span>
+                  <span class="stock-pill stock-in">Stock: {{ rel.stock }}</span>
+                </div>
+                <div class="product-actions">
+                  <a href="{{ url_for('products.product_detail', product_code=rel.product_code) }}" class="btn btn-outline">View Details</a>
+                  <button type="button" class="btn btn-primary" onclick="addToCartAjax({{ rel.id }}, {{ rel.min_wholesale_qty if viewer_role == 'wholesale' else 1 }})">Add to Cart</button>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

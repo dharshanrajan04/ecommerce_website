@@ -1,0 +1,114 @@
+{% extends "admin/layout.html" %}
+{% block title %}Sales &amp; Reports{% endblock %}
+{% block page_title %}Sales Analytics &amp; Channel Reports{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:18px;">
+  <button onclick="window.print()" class="btn btn-outline btn-sm no-print">Print Sales Report</button>
+  <a href="{{ url_for('admin.export_sales_csv') }}" class="btn btn-navy btn-sm no-print">Export CSV Report</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Daily Sales (Today)</div>
+    <div class="kpi-value tabular">&#8377;{{ "%.2f"|format(sales.daily_sales) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Weekly Sales (7 Days)</div>
+    <div class="kpi-value tabular">&#8377;{{ "%.2f"|format(sales.weekly_sales) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Monthly Sales (30 Days)</div>
+    <div class="kpi-value tabular">&#8377;{{ "%.2f"|format(sales.monthly_sales) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Cumulative Sales</div>
+    <div class="kpi-value tabular" style="color:var(--emerald-600);">&#8377;{{ "%.2f"|format(sales.total_sales) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Retail Channel Sales</div>
+    <div class="kpi-value tabular">&#8377;{{ "%.2f"|format(sales.retail_sales) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Wholesale Channel Sales</div>
+    <div class="kpi-value tabular">&#8377;{{ "%.2f"|format(sales.wholesale_sales) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Direct POS Billing</div>
+    <div class="kpi-value tabular">&#8377;{{ "%.2f"|format(sales.pos_sales) }}</div>
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-bottom:24px;">
+  <h2 style="margin:0 0 12px;font-size:17px;color:var(--navy-900);">14-Day Revenue Trend by Channel</h2>
+  <canvas id="salesPageChart"></canvas>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Top Performing Products</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Units Sold</th>
+            <th>Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in top_products %}
+            <tr>
+              <td><strong>{{ row.product_code }}</strong></td>
+              <td>{{ row.product_name }}</td>
+              <td class="tabular">{{ row.units }}</td>
+              <td class="tabular"><strong>&#8377;{{ "%.2f"|format(row.revenue) }}</strong></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" style="text-align:center;color:var(--slate-500);">No product order data yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Revenue by Category</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Order Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cname, rev in category_breakdown.items() %}
+            <tr>
+              <td><strong>{{ cname }}</strong></td>
+              <td class="tabular"><strong>&#8377;{{ "%.2f"|format(rev) }}</strong></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="2" style="text-align:center;color:var(--slate-500);">No category revenue data yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  window.renderRevenueBarChart(
+    "salesPageChart",
+    {{ sales.chart_labels|tojson }},
+    {{ sales.chart_retail|tojson }},
+    {{ sales.chart_wholesale|tojson }},
+    {{ sales.chart_pos|tojson }}
+  );
+});
+</script>
+{% endblock %}

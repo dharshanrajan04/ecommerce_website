@@ -1,0 +1,66 @@
+{% extends "admin/layout.html" %}
+{% block title %}Order Management{% endblock %}
+{% block page_title %}All Customer &amp; Wholesale Orders{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <div class="filter-group">
+    <a href="{{ url_for('admin.orders', type='all', status=status_filter) }}" class="btn btn-sm {{ 'btn-navy' if order_type == 'all' else 'btn-outline' }}">All Orders</a>
+    <a href="{{ url_for('admin.orders', type='retail', status=status_filter) }}" class="btn btn-sm {{ 'btn-navy' if order_type == 'retail' else 'btn-outline' }}">Customer (Retail)</a>
+    <a href="{{ url_for('admin.orders', type='wholesale', status=status_filter) }}" class="btn btn-sm {{ 'btn-navy' if order_type == 'wholesale' else 'btn-outline' }}">Wholesale Dealer</a>
+  </div>
+
+  <form method="GET" action="{{ url_for('admin.orders') }}" style="display:flex;gap:8px;align-items:center;">
+    <input type="hidden" name="type" value="{{ order_type }}">
+    <select name="status" class="form-select" style="width:180px;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for st in order_statuses %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Date</th>
+        <th>Channel</th>
+        <th>Customer / Dealer</th>
+        <th>Items</th>
+        <th>Total Amount</th>
+        <th>Payment</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ord in orders %}
+        <tr>
+          <td><strong>{{ ord.order_number }}</strong></td>
+          <td>{{ ord.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+          <td><span class="status-badge {{ 'status-Processing' if ord.order_type == 'wholesale' else 'status-Confirmed' }}">{{ ord.order_type|title }}</span></td>
+          <td>
+            <strong>{{ ord.user.full_name if ord.user else '-' }}</strong>
+            <div style="font-size:12px;color:var(--slate-500);">{{ ord.user.phone if ord.user else '' }}</div>
+          </td>
+          <td class="tabular">{{ ord.items|length }}</td>
+          <td class="tabular"><strong>&#8377;{{ "%.2f"|format(ord.total_amount) }}</strong></td>
+          <td>
+            {% set pmt = ord.payments[0] if ord.payments else None %}
+            {{ pmt.payment_method if pmt else 'COD' }} ({{ pmt.payment_status if pmt else 'Pending' }})
+          </td>
+          <td><span class="status-badge status-{{ ord.status }}">{{ ord.status }}</span></td>
+          <td>
+            <a href="{{ url_for('admin.order_detail', order_number=ord.order_number) }}" class="btn btn-primary btn-xs">Inspect / Update</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9" style="text-align:center;color:var(--slate-500);">No matching orders found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

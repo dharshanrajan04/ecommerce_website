@@ -1,0 +1,162 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin Billing{% endblock %}
+{% block page_title %}Billing &amp; Invoice Generation{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="grid-template-columns:1.3fr 1fr;align-items:start;margin-bottom:28px;">
+  <!-- Left: Search Product by ID or Name & Bill Items -->
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">1. Search Product by ID or Name</h2>
+
+    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+      <div style="flex:1;min-width:210px;">
+        <label class="form-label" for="billingSearchInput">Product ID or Product Name *</label>
+        <input type="text" id="billingSearchInput" class="form-control" placeholder="e.g. PRD-10001 or Black Pepper">
+      </div>
+      <div style="width:150px;">
+        <label class="form-label" for="billingPriceTier">Price Tier</label>
+        <select id="billingPriceTier" class="form-select" onchange="window.__billingTierChanged()">
+          <option value="retail">Retail Rate</option>
+          <option value="wholesale">Wholesale Rate</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-navy" onclick="window.__billingSearchNow()">Search</button>
+    </div>
+
+    <div id="lookupError" class="alert alert-danger" style="display:none;box-shadow:none;margin-bottom:12px;"></div>
+
+    <!-- Search Results Box -->
+    <div id="billingSearchResults" style="display:none;border:1px solid var(--blue-600);border-radius:10px;background:var(--slate-50);max-height:310px;overflow-y:auto;margin-bottom:18px;"></div>
+
+    <h2 style="margin:10px 0 12px;font-size:17px;color:var(--navy-900);">2. Current Bill Items</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Unit Price (&#8377;)</th>
+            <th>Qty</th>
+            <th>Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="billItemsBody">
+          <tr><td colspan="6" style="text-align:center;color:var(--slate-500);">No items added yet. Search by Product ID or Name above.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right: Customer Info, Tax/Discount & Invoice Generation -->
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">3. Customer &amp; Invoice Totals</h2>
+    <div class="grid-2" style="gap:10px;">
+      <div class="form-group">
+        <label class="form-label" for="billCustName">Customer Name *</label>
+        <input type="text" id="billCustName" class="form-control" placeholder="Walk-in / Client Name" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="billCustPhone">Customer Phone *</label>
+        <input type="tel" id="billCustPhone" class="form-control" placeholder="Mobile Number" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="billDiscount">Discount (&#8377;)</label>
+        <input type="number" id="billDiscount" class="form-control tabular" value="0" min="0" step="0.01" oninput="window.__billingRecalc()">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="billTaxRate">Tax Rate (%)</label>
+        <input type="number" id="billTaxRate" class="form-control tabular" value="{{ default_tax }}" min="0" max="100" step="0.1" oninput="window.__billingRecalc()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="billPaymentStatus">Payment Status</label>
+      <select id="billPaymentStatus" class="form-select">
+        <option value="Paid">Paid</option>
+        <option value="Pending">Pending</option>
+        <option value="Partial">Partial</option>
+      </select>
+    </div>
+
+    <div style="background:var(--slate-50);border:1px solid var(--slate-200);border-radius:10px;padding:14px;margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:14px;">
+      <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><strong id="sumSubtotal" class="tabular">&#8377;0.00</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Discount</span><strong id="sumDiscount" class="tabular">- &#8377;0.00</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span id="sumTaxLabel">Tax ({{ "%.0f"|format(default_tax) }}%)</span><strong id="sumTax" class="tabular">&#8377;0.00</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:18px;color:var(--navy-900);border-top:1px solid var(--slate-200);padding-top:8px;">
+        <strong>Grand Total</strong><strong id="sumGrandTotal" class="tabular">&#8377;0.00</strong>
+      </div>
+    </div>
+
+    <div id="billGenerateError" class="alert alert-danger" style="display:none;box-shadow:none;margin-bottom:12px;"></div>
+
+    <button type="button" id="generateBillBtn" class="btn btn-success btn-lg" style="width:100%;" onclick="window.__billingSubmit()">
+      Generate Bill &amp; Save Invoice
+    </button>
+
+    <div id="generatedInvoiceBox" style="display:none;margin-top:16px;padding:14px;background:var(--emerald-50);border:1px solid #86efac;border-radius:10px;">
+      <div style="font-weight:800;color:var(--emerald-700);margin-bottom:6px;">Invoice Saved: <span id="genInvNo"></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="genPrintLink" href="#" target="_blank" class="btn btn-outline btn-sm">Print Bill</a>
+        <a id="genPdfLink" href="#" class="btn btn-navy btn-sm">Download Bill as PDF</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Billing History Table -->
+<div class="card card-pad">
+  <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Saved Billing History</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Invoice #</th>
+          <th>Date</th>
+          <th>Source</th>
+          <th>Customer Name</th>
+          <th>Phone</th>
+          <th>Grand Total</th>
+          <th>Payment Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="billingHistoryBody">
+        {% for inv in invoices %}
+          <tr>
+            <td><strong>{{ inv.invoice_number }}</strong></td>
+            <td>{{ inv.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td>{{ 'Counter POS' if inv.billing_source == 'admin_pos' else 'Online Order' }}</td>
+            <td>{{ inv.customer_name }}</td>
+            <td>{{ inv.customer_phone }}</td>
+            <td class="tabular"><strong>&#8377;{{ "%.2f"|format(inv.grand_total) }}</strong></td>
+            <td><span class="status-badge {{ 'status-Paid' if inv.payment_status == 'Paid' else 'status-Pending' }}">{{ inv.payment_status }}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <a href="{{ url_for('orders.view_invoice_html', invoice_number=inv.invoice_number) }}" target="_blank" class="btn btn-outline btn-xs">Print</a>
+                <a href="{{ url_for('orders.download_invoice_pdf', invoice_number=inv.invoice_number) }}" class="btn btn-navy btn-xs">PDF</a>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" style="text-align:center;color:var(--slate-500);">No invoices recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/billing_pos.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  window.initBillingPos({
+    generateUrl: "/api/billing/generate",
+    isAdmin: true,
+    enforceStock: true,
+    sourceLabel: "Counter POS"
+  });
+});
+</script>
+{% endblock %}

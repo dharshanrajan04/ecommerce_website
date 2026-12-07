@@ -1,0 +1,95 @@
+{% extends "customer/layout.html" %}
+{% block title %}Customer Dashboard{% endblock %}
+{% block page_title %}Welcome, {{ current_user.full_name }}{% endblock %}
+
+{% block content %}
+<div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Orders</div>
+    <div class="kpi-value tabular">{{ total_orders }}</div>
+    <div class="kpi-sub">All retail purchases</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Active Orders</div>
+    <div class="kpi-value tabular">{{ active_orders }}</div>
+    <div class="kpi-sub">Pending to Shipped</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Saved Addresses</div>
+    <div class="kpi-value tabular">{{ addresses_count }}</div>
+    <div class="kpi-sub"><a href="{{ url_for('customer.addresses') }}" style="color:var(--blue-600);font-weight:600;">Manage addresses &rarr;</a></div>
+  </div>
+</div>
+
+<div class="card card-pad" style="margin-bottom:24px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <h2 style="margin:0;font-size:17px;color:var(--navy-900);">Recent Orders</h2>
+    <a href="{{ url_for('customer.orders') }}" class="btn btn-outline btn-sm">View All Orders</a>
+  </div>
+
+  {% if recent_orders %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Invoice</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ord in recent_orders %}
+            <tr>
+              <td><strong>{{ ord.order_number }}</strong></td>
+              <td>{{ ord.created_at.strftime('%d %b %Y') }}</td>
+              <td>{{ ord.items|length }} item(s)</td>
+              <td class="tabular"><strong>&#8377;{{ "%.2f"|format(ord.total_amount) }}</strong></td>
+              <td><span class="status-badge status-{{ ord.status }}">{{ ord.status }}</span></td>
+              <td>
+                {% if ord.invoice %}
+                  <a href="{{ url_for('orders.download_invoice_pdf', invoice_number=ord.invoice.invoice_number) }}" class="btn btn-outline btn-xs">PDF</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--slate-600);margin:0;">No orders placed yet. Browse products below to place your first order.</p>
+  {% endif %}
+</div>
+
+<div class="card card-pad">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <h2 style="margin:0;font-size:17px;color:var(--navy-900);">Quick Browse Products</h2>
+    <a href="{{ url_for('customer.products') }}" class="btn btn-primary btn-sm">Explore All Products</a>
+  </div>
+  <div class="grid-4">
+    {% for prod in featured_products %}
+      <article class="product-card">
+        <div class="product-thumb">
+          <img src="{{ url_for('static', filename=prod.image_path) }}" alt="{{ prod.name }}">
+          <span class="mrp-badge tabular">MRP &#8377;{{ "%.0f"|format(prod.mrp) if prod.mrp == prod.mrp|int else "%.2f"|format(prod.mrp) }}</span>
+          <span class="product-code-tag">{{ prod.product_code }}</span>
+        </div>
+        <div class="product-body">
+          <span class="product-cat">{{ prod.category_name }}</span>
+          <h3 class="product-name">{{ prod.name }}</h3>
+          <div class="product-meta-row">
+            <span class="product-price tabular">&#8377;{{ "%.2f"|format(prod.price) }}</span>
+            <span class="stock-pill stock-in">Stock: {{ prod.stock }}</span>
+          </div>
+          <div class="product-actions">
+            <a href="{{ url_for('products.product_detail', product_code=prod.product_code) }}" class="btn btn-outline">Details</a>
+            <button type="button" class="btn btn-primary" onclick="addToCartAjax({{ prod.id }}, 1)">Add to Cart</button>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

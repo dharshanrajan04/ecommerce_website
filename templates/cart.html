@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}{% if role == 'wholesale' %}Wholesale Cart{% else %}Shopping Cart{% endif %}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding:36px 0 64px;">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:24px;">
+      <div>
+        <div class="section-kicker">
+          {% if role == 'wholesale' %}Wholesale Bulk Procurement Cart{% else %}Customer Shopping Cart{% endif %}
+        </div>
+        <h1 class="section-title">Review Your Order</h1>
+      </div>
+      <a href="{{ url_for('wholesale.dashboard') if role == 'wholesale' else url_for('products.catalogue') }}" class="btn btn-outline">
+        &larr; Continue Browsing
+      </a>
+    </div>
+
+    {% if cart_summary['items'] %}
+      <div class="grid-2" style="grid-template-columns:1.45fr 1fr;align-items:start;gap:24px;">
+        <!-- Cart Line Items -->
+        <div class="card card-pad">
+          <h2 style="margin:0 0 16px;font-size:18px;color:var(--navy-900);">
+            Cart Items ({{ cart_summary['total_units'] }} units)
+          </h2>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            {% for item in cart_summary['items'] %}
+              <div style="display:flex;gap:14px;padding:14px;border:1px solid var(--slate-200);border-radius:10px;align-items:center;flex-wrap:wrap;">
+                <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}" style="width:76px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--slate-200);">
+
+                <div style="flex:1;min-width:180px;">
+                  <div style="font-size:11.5px;font-weight:700;color:var(--blue-600);">{{ item.product_code }}</div>
+                  <div style="font-weight:700;font-size:14.5px;color:var(--navy-900);">{{ item.name }}</div>
+                  <div style="font-size:12.5px;color:var(--slate-600);" class="tabular">
+                    Unit Price: <strong>&#8377;{{ "%.2f"|format(item.unit_price) }}</strong>
+                    &bull; Stock: {{ item.stock }}
+                    {% if role == 'wholesale' %}&bull; MOQ: {{ item.min_wholesale_qty }}{% endif %}
+                  </div>
+                  {% if item.issue %}
+                    <div style="font-size:12px;color:var(--rose-600);font-weight:600;margin-top:4px;">{{ item.issue }}</div>
+                  {% endif %}
+                </div>
+
+                <form method="POST" action="{{ url_for('orders.update_cart_item') }}" style="display:flex;align-items:center;gap:6px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="item_id" value="{{ item.item_id }}">
+                  <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="btn btn-outline btn-xs" {% if role == 'wholesale' and item.quantity <= item.min_wholesale_qty %}title="Cannot go below MOQ"{% endif %}>-</button>
+                  <input type="number" class="form-control tabular" style="width:68px;text-align:center;padding:5px 6px;" value="{{ item.quantity }}" min="{{ item.min_wholesale_qty }}" max="{{ item.stock }}" onchange="updateQtyInline({{ item.item_id }}, this.value)">
+                  <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="btn btn-outline btn-xs" {% if item.quantity >= item.stock %}disabled{% endif %}>+</button>
+                </form>
+
+                <div style="text-align:right;min-width:96px;">
+                  <div style="font-weight:800;font-size:15px;color:var(--navy-900);" class="tabular">&#8377;{{ "%.2f"|format(item.line_total) }}</div>
+                  <form method="POST" action="{{ url_for('orders.remove_cart_item', item_id=item.item_id) }}" style="margin-top:4px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" style="background:none;border:none;color:var(--rose-600);font-size:12px;font-weight:600;cursor:pointer;padding:0;">Remove</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Delivery Address & Checkout Summary -->
+        <div class="card card-pad">
+          <h2 style="margin:0 0 16px;font-size:18px;color:var(--navy-900);">Delivery &amp; Order Summary</h2>
+
+          <form method="POST" action="{{ url_for('orders.place_order') }}" id="checkoutForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div style="margin-bottom:18px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="form-label" style="margin:0;">Select Delivery Address *</span>
+                {% if role == 'customer' %}
+                  <button type="button" class="btn btn-outline btn-xs" onclick="openModal('newAddrModal')">+ Add New Address</button>
+                {% endif %}
+              </div>
+
+              {% if role == 'wholesale' and dealer_profile %}
+                <label style="display:flex;gap:10px;padding:12px;border:1px solid var(--slate-300);border-radius:8px;margin-bottom:8px;cursor:pointer;background:var(--slate-50);">
+                  <input type="radio" name="address_id" value="" {% if not addresses %}checked{% endif %}>
+                  <div style="font-size:13px;">
+                    <strong>{{ dealer_profile.business_name }}</strong> (Registered Business Address)<br>
+                    {{ dealer_profile.business_address }}<br>
+                    Phone: {{ dealer_profile.mobile_number }}
+                  </div>
+                </label>
+              {% endif %}
+
+              {% if addresses %}
+                {% for addr in addresses %}
+                  <label style="display:flex;gap:10px;padding:12px;border:1px solid var(--slate-300);border-radius:8px;margin-bottom:8px;cursor:pointer;">
+                    <input type="radio" name="address_id" value="{{ addr.id }}" {% if addr.is_default or (loop.first and role == 'customer') %}checked{% endif %}>
+                    <div style="font-size:13px;">
+                      <strong>{{ addr.recipient_name }}</strong> &bull; {{ addr.mobile_number }}
+                      {% if addr.is_default %}<span class="status-badge status-Confirmed" style="margin-left:4px;">Default</span>{% endif %}<br>
+                      {{ addr.formatted_line() }}
+                      {% if addr.delivery_instructions %}<div style="color:var(--slate-500);font-size:12px;">Note: {{ addr.delivery_instructions }}</div>{% endif %}
+                    </div>
+                  </label>
+                {% endfor %}
+              {% elif role == 'customer' %}
+                <!-- First-order address capture form inline -->
+                <div style="padding:14px;border:1px solid var(--blue-600);border-radius:10px;background:var(--blue-50);">
+                  <div style="font-size:12.5px;font-weight:700;color:var(--navy-900);margin-bottom:10px;">
+                    Enter Your Delivery Address (Saved automatically for future orders)
+                  </div>
+                  <div class="grid-2" style="gap:10px;">
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">Customer Name *</label>
+                      <input type="text" name="recipient_name" value="{{ current_user.full_name }}" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">Mobile Number *</label>
+                      <input type="text" name="mobile_number" value="{{ current_user.phone or '' }}" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">House / Building No. *</label>
+                      <input type="text" name="house_number" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">Street Name *</label>
+                      <input type="text" name="street_name" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">Area / Locality *</label>
+                      <input type="text" name="area" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">City *</label>
+                      <input type="text" name="city" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">State *</label>
+                      <input type="text" name="state" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                      <label class="form-label">PIN Code *</label>
+                      <input type="text" name="pin_code" class="form-control" required>
+                    </div>
+                  </div>
+                  <div class="form-group" style="margin:10px 0 0;">
+                    <label class="form-label">Delivery Instructions (Optional)</label>
+                    <input type="text" name="delivery_instructions" class="form-control" placeholder="Landmark, gate instructions, etc.">
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Payment Method</label>
+              <select name="payment_method" class="form-select">
+                <option value="COD">Cash on Delivery (COD)</option>
+                <option value="COD" disabled>Online Payment Gateway (Coming Soon)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Order Notes (Optional)</label>
+              <input type="text" name="notes" class="form-control" placeholder="Purchase order ref or special request">
+            </div>
+
+            <div style="border-top:1px solid var(--slate-200);padding-top:14px;margin-top:14px;display:flex;flex-direction:column;gap:8px;font-size:14px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--slate-600);">Subtotal</span>
+                <strong class="tabular">&#8377;{{ "%.2f"|format(cart_summary['subtotal']) }}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--slate-600);">Tax ({{ "%.0f"|format(cart_summary['tax_rate']) }}%)</span>
+                <strong class="tabular">&#8377;{{ "%.2f"|format(cart_summary['tax_amount']) }}</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:17px;border-top:1px solid var(--slate-200);padding-top:10px;color:var(--navy-900);">
+                <strong>Grand Total</strong>
+                <strong class="tabular">&#8377;{{ "%.2f"|format(cart_summary['grand_total']) }}</strong>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg" style="width:100%;margin-top:18px;" {% if cart_summary['has_issues'] %}disabled{% endif %}>
+              PLACE ORDER
+            </button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="card card-pad" style="text-align:center;padding:54px 24px;">
+        <h2 style="margin:0 0 8px;color:var(--navy-900);">Your cart is currently empty</h2>
+        <p style="color:var(--slate-600);margin:0 0 20px;">Browse our product catalogue to add items to your order.</p>
+        <a href="{{ url_for('wholesale.dashboard') if role == 'wholesale' else url_for('products.catalogue') }}" class="btn btn-primary btn-lg">Browse Products</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if role == 'customer' %}
+<div class="modal-backdrop" id="newAddrModal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Add New Delivery Address</h3>
+      <button type="button" class="alert-close" onclick="closeModal('newAddrModal')">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('customer.add_address') }}" class="modal-body">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="cart">
+      <div class="grid-2" style="gap:12px;">
+        <div class="form-group"><label class="form-label">Customer Name *</label><input type="text" name="recipient_name" value="{{ current_user.full_name }}" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Mobile Number *</label><input type="text" name="mobile_number" value="{{ current_user.phone or '' }}" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">House Number *</label><input type="text" name="house_number" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Street Name *</label><input type="text" name="street_name" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Area *</label><input type="text" name="area" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">City *</label><input type="text" name="city" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">State *</label><input type="text" name="state" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">PIN Code *</label><input type="text" name="pin_code" class="form-control" required></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery Instructions (Optional)</label>
+        <input type="text" name="delivery_instructions" class="form-control">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:16px;">
+        <input type="checkbox" name="is_default" checked> Set as default delivery address
+      </label>
+      <button type="submit" class="btn btn-primary">Save Delivery Address</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<script>
+async function updateQtyInline(itemId, qty) {
+  const res = await fetch("/cart/update", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": window.getCsrfToken() },
+    body: JSON.stringify({ item_id: itemId, quantity: Number(qty) }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.ok) {
+    window.showToast(data.error || "Invalid quantity.", "warning");
+  }
+  window.location.reload();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "admin/layout.html" %}
+{% block title %}Category Management{% endblock %}
+{% block page_title %}Dynamic MRP Product Categories{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="grid-template-columns:1fr 1.65fr;align-items:start;">
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Add New MRP Category</h2>
+    <form method="POST" action="{{ url_for('admin.add_category') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label">Category Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. ₹18 MRP Products" required minlength="2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category MRP Value (&#8377;) *</label>
+        <input type="number" step="0.01" min="0.01" name="mrp_value" class="form-control tabular" placeholder="e.g. 18.00" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" rows="3" class="form-control" placeholder="Brief description of spice packs in this MRP tier"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Create Category</button>
+    </form>
+  </div>
+
+  <div class="card card-pad">
+    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Existing MRP Categories ({{ categories|length }})</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category Name</th>
+            <th>MRP Value</th>
+            <th>Products</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cat in categories %}
+            {% set count = product_counts.get(cat.id, 0) %}
+            <tr>
+              <td>
+                <strong>{{ cat.name }}</strong>
+                <div style="font-size:12px;color:var(--slate-500);">{{ cat.description or '' }}</div>
+              </td>
+              <td class="tabular"><span class="status-badge" style="background:var(--rose-600);color:#fff;">&#8377;{{ "%.2f"|format(cat.mrp_value) }}</span></td>
+              <td class="tabular"><strong>{{ count }}</strong></td>
+              <td>
+                <span class="status-badge {{ 'status-Active' if cat.is_active else 'status-Disabled' }}">
+                  {{ 'Active' if cat.is_active else 'Hidden' }}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-outline btn-xs" onclick="openEditCat({{ cat.id }})">Edit</button>
+                  <form method="POST" action="{{ url_for('admin.delete_category', cat_id=cat.id) }}" onsubmit="return confirm('Delete this category?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-xs" {% if count > 0 %}disabled title="In use by {{ count }} product(s)"{% endif %}>Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editCatModal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>Edit MRP Category</h3>
+      <button type="button" class="alert-close" onclick="closeModal('editCatModal')">&times;</button>
+    </div>
+    <form method="POST" id="editCatForm" class="modal-body">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label">Category Name *</label>
+        <input type="text" name="name" id="ecName" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category MRP Value (&#8377;) *</label>
+        <input type="number" step="0.01" min="0.01" name="mrp_value" id="ecMrp" class="form-control tabular" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" id="ecDesc" rows="3" class="form-control"></textarea>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:10px;">
+        <input type="checkbox" name="sync_retail" checked> Also update retail selling prices when MRP changes
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:16px;">
+        <input type="checkbox" name="is_active" id="ecActive"> Active &amp; visible in storefront
+      </label>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const CATEGORIES_BY_ID = {
+  {% for cat in categories %}
+    {{ cat.id }}: {
+      id: {{ cat.id }},
+      name: {{ cat.name|tojson }},
+      mrp: {{ cat.mrp_value|float }},
+      desc: {{ (cat.description or '')|tojson }},
+      active: {{ cat.is_active|tojson }}
+    }{% if not loop.last %},{% endif %}
+  {% endfor %}
+};
+
+function openEditCat(id) {
+  const c = CATEGORIES_BY_ID[id];
+  if (!c) return;
+  document.getElementById("editCatForm").action = "/admin/categories/edit/" + c.id;
+  document.getElementById("ecName").value = c.name;
+  document.getElementById("ecMrp").value = c.mrp;
+  document.getElementById("ecDesc").value = c.desc;
+  document.getElementById("ecActive").checked = Boolean(c.active);
+  openModal("editCatModal");
+}
+</script>
+{% endblock %}

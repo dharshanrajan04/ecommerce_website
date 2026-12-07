@@ -1,0 +1,55 @@
+{% extends "customer/layout.html" %}
+{% block title %}Browse Products{% endblock %}
+{% block page_title %}Retail Product Browser{% endblock %}
+
+{% block content %}
+<form method="GET" action="{{ url_for('customer.products') }}" class="filter-bar">
+  <div class="filter-group">
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search products by name, ID, or keyword..." class="form-control" style="max-width:340px;">
+    <select name="category" class="form-select" style="max-width:240px;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if selected_category and selected_category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-navy">Filter</button>
+    {% if search_q or selected_category %}
+      <a href="{{ url_for('customer.products') }}" class="btn btn-outline">Reset</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="grid-4">
+  {% for prod in products %}
+    <article class="product-card">
+      <div class="product-thumb">
+        <img src="{{ url_for('static', filename=prod.image_path) }}" alt="{{ prod.name }}">
+        <span class="mrp-badge tabular">MRP &#8377;{{ "%.0f"|format(prod.mrp) if prod.mrp == prod.mrp|int else "%.2f"|format(prod.mrp) }}</span>
+        <span class="product-code-tag">{{ prod.product_code }}</span>
+      </div>
+      <div class="product-body">
+        <span class="product-cat">{{ prod.category_name }}</span>
+        <h3 class="product-name">{{ prod.name }}</h3>
+        <p class="product-desc">{{ prod.description }}</p>
+        <div class="product-meta-row">
+          <div>
+            <span class="product-price tabular">&#8377;{{ "%.2f"|format(prod.price) }}</span>
+            <div style="font-size:10.5px;color:var(--rose-600);font-weight:700;">MRP: &#8377;{{ "%.2f"|format(prod.mrp) }}</div>
+          </div>
+          {% if prod.stock > 0 %}
+            <span class="stock-pill stock-in">Stock: {{ prod.stock }}</span>
+          {% else %}
+            <span class="stock-pill stock-out">Unavailable</span>
+          {% endif %}
+        </div>
+        <div class="product-actions">
+          <a href="{{ url_for('products.product_detail', product_code=prod.product_code) }}" class="btn btn-outline">Details</a>
+          <button type="button" class="btn btn-primary" onclick="addToCartAjax({{ prod.id }}, 1)" {% if prod.stock <= 0 %}disabled{% endif %}>Add to Cart</button>
+        </div>
+      </div>
+    </article>
+  {% else %}
+    <div class="card card-pad" style="grid-column:1/-1;text-align:center;">No products matched your search.</div>
+  {% endfor %}
+</div>
+{% endblock %}

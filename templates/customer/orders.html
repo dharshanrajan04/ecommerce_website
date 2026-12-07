@@ -1,0 +1,76 @@
+{% extends "customer/layout.html" %}
+{% block title %}My Orders{% endblock %}
+{% block page_title %}Order History &amp; Live Tracking{% endblock %}
+
+{% block content %}
+{% if orders %}
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    {% for ord in orders %}
+      <div class="card card-pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--slate-200);padding-bottom:12px;margin-bottom:14px;">
+          <div>
+            <strong style="font-size:16px;color:var(--navy-900);">{{ ord.order_number }}</strong>
+            <span style="font-size:12.5px;color:var(--slate-500);margin-left:8px;">{{ ord.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="status-badge status-{{ ord.status }}">{{ ord.status }}</span>
+            {% if ord.invoice %}
+              <a href="{{ url_for('orders.view_invoice_html', invoice_number=ord.invoice.invoice_number) }}" target="_blank" class="btn btn-outline btn-xs">View Invoice</a>
+              <a href="{{ url_for('orders.download_invoice_pdf', invoice_number=ord.invoice.invoice_number) }}" class="btn btn-navy btn-xs">Download PDF</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Status Progress Bar -->
+        {% set steps = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'] %}
+        {% if ord.status != 'Cancelled' %}
+          {% set current_idx = steps.index(ord.status) if ord.status in steps else 0 %}
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px;">
+            {% for st in steps %}
+              <div style="padding:7px 8px;border-radius:6px;text-align:center;font-size:11.5px;font-weight:700;
+                background:{{ 'var(--navy-900)' if loop.index0 <= current_idx else 'var(--slate-100)' }};
+                color:{{ '#fff' if loop.index0 <= current_idx else 'var(--slate-500)' }};">
+                {{ st }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in ord.items %}
+                <tr>
+                  <td><strong>{{ item.product_code }}</strong></td>
+                  <td>{{ item.product_name }}</td>
+                  <td class="tabular">{{ item.quantity }}</td>
+                  <td class="tabular">&#8377;{{ "%.2f"|format(item.unit_price) }}</td>
+                  <td class="tabular"><strong>&#8377;{{ "%.2f"|format(item.line_total) }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;font-size:15px;">
+          <span>Order Grand Total: <strong class="tabular" style="color:var(--navy-900);">&#8377;{{ "%.2f"|format(ord.total_amount) }}</strong></span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card card-pad" style="text-align:center;padding:48px;">
+    <h3 style="margin:0 0 8px;">You have not placed any orders yet</h3>
+    <a href="{{ url_for('customer.products') }}" class="btn btn-primary">Browse Products</a>
+  </div>
+{% endif %}
+{% endblock %}
