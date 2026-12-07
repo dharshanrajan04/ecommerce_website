@@ -7,6 +7,7 @@ from config import Config
 from database.db import db, init_db
 from models.user import User
 from utils.security import get_cart_count, get_company_profile
+from flask import send_from_directory
 
 load_dotenv()
 
@@ -30,7 +31,12 @@ def create_app(config_override: dict | None = None) -> Flask:
     app.config.from_object(Config)
     if config_override:
         app.config.update(config_override)
-
+    @app.route("/google3985d111664be513.html")
+    def google_verification():
+        return send_from_directory(
+            os.path.join(app.root_path, "templates"),
+            "google3985d111664be513.html"
+        )
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
