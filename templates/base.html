@@ -23,12 +23,17 @@
         </div>
       </a>
 
-      <nav class="main-nav" id="mainNav">
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <div class="mobile-nav-header">
+          <strong>Menu</strong>
+          <button type="button" class="drawer-close-btn" id="mobileNavClose" aria-label="Close menu">&times;</button>
+        </div>
         <a href="{{ url_for('products.home') }}" class="{% if request.endpoint == 'products.home' %}active{% endif %}">Home</a>
         <a href="{{ url_for('products.about') }}" class="{% if request.endpoint == 'products.about' %}active{% endif %}">About Us</a>
         <a href="{{ url_for('products.catalogue') }}" class="{% if request.endpoint in ('products.catalogue', 'products.product_detail') %}active{% endif %}">Products</a>
         <a href="{{ url_for('products.contact') }}" class="{% if request.endpoint == 'products.contact' %}active{% endif %}">Contact Us</a>
       </nav>
+      <div class="nav-backdrop" id="navBackdrop"></div>
 
       <div class="header-actions">
         {% if not current_user.is_authenticated or current_user.role != 'admin' %}

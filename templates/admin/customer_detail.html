@@ -7,7 +7,7 @@
   <a href="{{ url_for('admin.customers') }}" class="btn btn-outline btn-sm">&larr; Back to Customers</a>
 </div>
 
-<div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+<div class="kpi-grid-3">
   <div class="kpi-card">
     <div class="kpi-label">Customer Details</div>
     <div class="kpi-value" style="font-size:18px;">{{ customer.full_name }}</div>
@@ -23,7 +23,7 @@
   </div>
 </div>
 
-<div class="grid-2" style="grid-template-columns:1.5fr 1fr;align-items:start;">
+<div class="split-panel-rev">
   <div class="card card-pad">
     <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Order History</h2>
     <div class="table-wrap">

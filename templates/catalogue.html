@@ -25,7 +25,7 @@
     </div>
 
     <!-- Dynamic MRP Category Quick Tabs -->
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+    <div class="category-pills-row">
       <a href="{{ url_for('products.catalogue', q=search_q, sort=sort_by) }}" class="btn btn-sm {{ 'btn-navy' if not selected_category else 'btn-outline' }}">
         All Categories
       </a>

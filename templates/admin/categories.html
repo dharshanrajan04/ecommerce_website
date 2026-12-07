@@ -3,7 +3,7 @@
 {% block page_title %}Dynamic MRP Product Categories{% endblock %}
 
 {% block content %}
-<div class="grid-2" style="grid-template-columns:1fr 1.65fr;align-items:start;">
+<div class="split-panel">
   <div class="card card-pad">
     <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Add New MRP Category</h2>
     <form method="POST" action="{{ url_for('admin.add_category') }}">
@@ -27,7 +27,7 @@
   <div class="card card-pad">
     <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Existing MRP Categories ({{ categories|length }})</h2>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table mobile-cards-table">
         <thead>
           <tr>
             <th>Category Name</th>
@@ -41,19 +41,19 @@
           {% for cat in categories %}
             {% set count = product_counts.get(cat.id, 0) %}
             <tr>
-              <td>
+              <td data-label="Category">
                 <strong>{{ cat.name }}</strong>
                 <div style="font-size:12px;color:var(--slate-500);">{{ cat.description or '' }}</div>
               </td>
-              <td class="tabular"><span class="status-badge" style="background:var(--rose-600);color:#fff;">&#8377;{{ "%.2f"|format(cat.mrp_value) }}</span></td>
-              <td class="tabular"><strong>{{ count }}</strong></td>
-              <td>
+              <td data-label="MRP Value" class="tabular"><span class="status-badge" style="background:var(--rose-600);color:#fff;">&#8377;{{ "%.2f"|format(cat.mrp_value) }}</span></td>
+              <td data-label="Products" class="tabular"><strong>{{ count }}</strong></td>
+              <td data-label="Status">
                 <span class="status-badge {{ 'status-Active' if cat.is_active else 'status-Disabled' }}">
                   {{ 'Active' if cat.is_active else 'Hidden' }}
                 </span>
               </td>
-              <td>
-                <div style="display:flex;gap:6px;">
+              <td data-label="Actions">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                   <button type="button" class="btn btn-outline btn-xs" onclick="openEditCat({{ cat.id }})">Edit</button>
                   <form method="POST" action="{{ url_for('admin.delete_category', cat_id=cat.id) }}" onsubmit="return confirm('Delete this category?');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

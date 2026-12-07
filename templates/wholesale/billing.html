@@ -3,16 +3,16 @@
 {% block page_title %}Customer Billing &amp; Invoice Generator{% endblock %}
 
 {% block content %}
-<div class="grid-2" style="grid-template-columns:1.3fr 1fr;align-items:start;margin-bottom:28px;">
+<div class="split-billing">
   <!-- Left: Search Product by ID or Name & Bill Items -->
   <div class="card card-pad">
-    <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">1. Search Spice Products by ID or Name</h2>
+    <h2 style="margin:0 0 10px;font-size:17px;color:var(--navy-900);">1. Search Spice Products by ID or Name</h2>
     <p style="margin:0 0 12px;font-size:12.5px;color:var(--slate-600);">
       You can adjust the unit selling price for each item on this bill without affecting main catalog prices.
     </p>
 
-    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
-      <div style="flex:1;min-width:220px;">
+    <div class="billing-search-row">
+      <div class="billing-search-input-wrap">
         <label class="form-label" for="billingSearchInput">Product ID or Product Name *</label>
         <input type="text" id="billingSearchInput" class="form-control" placeholder="e.g. PRD-10001 or Black Pepper">
       </div>
@@ -20,11 +20,11 @@
     </div>
 
     <div id="lookupError" class="alert alert-danger" style="display:none;box-shadow:none;margin-bottom:12px;"></div>
-    <div id="billingSearchResults" style="display:none;border:1px solid var(--blue-600);border-radius:10px;background:var(--slate-50);max-height:310px;overflow-y:auto;margin-bottom:18px;"></div>
+    <div id="billingSearchResults" style="display:none;border:1px solid var(--blue-600);border-radius:10px;background:var(--slate-50);max-height:330px;overflow-y:auto;margin-bottom:18px;"></div>
 
     <h2 style="margin:10px 0 12px;font-size:17px;color:var(--navy-900);">2. Current Bill Items</h2>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table mobile-cards-table">
         <thead>
           <tr>
             <th>Product ID</th>
@@ -89,7 +89,7 @@
     </button>
 
     <div id="generatedInvoiceBox" style="display:none;margin-top:16px;padding:14px;background:var(--emerald-50);border:1px solid #86efac;border-radius:10px;">
-      <div style="font-weight:800;color:var(--emerald-700);margin-bottom:6px;">Invoice Saved: <span id="genInvNo"></span></div>
+      <div style="font-weight:800;color:var(--emerald-700);margin-bottom:8px;">Invoice Saved: <span id="genInvNo"></span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a id="genPrintLink" href="#" target="_blank" class="btn btn-outline btn-sm">Print Invoice</a>
         <a id="genPdfLink" href="#" class="btn btn-navy btn-sm">Download Invoice as PDF</a>
@@ -102,7 +102,7 @@
 <div class="card card-pad">
   <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Your Generated Customer Bills</h2>
   <div class="table-wrap">
-    <table class="data-table">
+    <table class="data-table mobile-cards-table">
       <thead>
         <tr>
           <th>Invoice #</th>
@@ -118,14 +118,14 @@
       <tbody id="billingHistoryBody">
         {% for inv in invoices %}
           <tr>
-            <td><strong>{{ inv.invoice_number }}</strong></td>
-            <td>{{ inv.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
-            <td>Dealer Bill</td>
-            <td>{{ inv.customer_name }}</td>
-            <td>{{ inv.customer_phone }}</td>
-            <td class="tabular"><strong>&#8377;{{ "%.2f"|format(inv.grand_total) }}</strong></td>
-            <td><span class="status-badge {{ 'status-Paid' if inv.payment_status == 'Paid' else 'status-Pending' }}">{{ inv.payment_status }}</span></td>
-            <td>
+            <td data-label="Invoice #"><strong>{{ inv.invoice_number }}</strong></td>
+            <td data-label="Date">{{ inv.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td data-label="Source">Dealer Bill</td>
+            <td data-label="Customer">{{ inv.customer_name }}</td>
+            <td data-label="Phone">{{ inv.customer_phone }}</td>
+            <td data-label="Grand Total" class="tabular"><strong>&#8377;{{ "%.2f"|format(inv.grand_total) }}</strong></td>
+            <td data-label="Status"><span class="status-badge {{ 'status-Paid' if inv.payment_status == 'Paid' else 'status-Pending' }}">{{ inv.payment_status }}</span></td>
+            <td data-label="Actions">
               <div style="display:flex;gap:6px;">
                 <a href="{{ url_for('orders.view_invoice_html', invoice_number=inv.invoice_number) }}" target="_blank" class="btn btn-outline btn-xs">Print</a>
                 <a href="{{ url_for('orders.download_invoice_pdf', invoice_number=inv.invoice_number) }}" class="btn btn-navy btn-xs">PDF</a>

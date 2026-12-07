@@ -3,7 +3,7 @@
 {% block page_title %}Welcome, {{ current_user.full_name }}{% endblock %}
 
 {% block content %}
-<div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+<div class="kpi-grid-3">
   <div class="kpi-card">
     <div class="kpi-label">Total Orders</div>
     <div class="kpi-value tabular">{{ total_orders }}</div>

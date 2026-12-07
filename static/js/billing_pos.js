@@ -1,7 +1,7 @@
 /**
  * Shared Dynamic Billing Controller for Admin & Wholesale Dealer Portals
  * Supports searching by Product ID or Product Name, bill-specific price edits,
- * 0% default tax (adjustable), and instant invoice + PDF generation.
+ * 0% default tax (adjustable), mobile-friendly card layouts, and instant PDF invoicing.
  */
 (function () {
   window.initBillingPos = function (config) {
@@ -60,23 +60,25 @@
         .map((p, idx) => {
           const defPrice = getDefaultPrice(p).toFixed(2);
           return `
-            <div style="display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--slate-200);flex-wrap:wrap;">
-              <img src="${p.image_path}" alt="${p.name}" style="width:54px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--slate-200);">
-              <div style="flex:1;min-width:170px;">
-                <div style="font-size:11px;font-weight:700;color:var(--blue-700);">${p.product_code} &bull; ${p.category_name}</div>
-                <div style="font-weight:700;font-size:14px;color:var(--navy-900);">${p.name}</div>
-                <div style="font-size:12px;color:var(--slate-600);" class="tabular">
-                  Stock: <strong>${p.stock}</strong> &bull; Default Price: <strong>₹${defPrice}</strong>
+            <div class="billing-result-item">
+              <div style="display:flex;gap:10px;align-items:center;flex:1;min-width:190px;">
+                <img src="${p.image_path}" alt="${p.name}" style="width:52px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--slate-200);flex-shrink:0;">
+                <div style="min-width:0;">
+                  <div style="font-size:11px;font-weight:700;color:var(--blue-700);">${p.product_code} &bull; ${p.category_name}</div>
+                  <div style="font-weight:700;font-size:14px;color:var(--navy-900);">${p.name}</div>
+                  <div style="font-size:12px;color:var(--slate-600);" class="tabular">
+                    Stock: <strong>${p.stock}</strong> &bull; Default: <strong>₹${defPrice}</strong>
+                  </div>
                 </div>
               </div>
-              <div style="display:flex;gap:8px;align-items:flex-end;">
-                <div style="width:94px;">
+              <div class="billing-result-controls">
+                <div style="width:96px;">
                   <label class="form-label" style="font-size:11px;margin-bottom:2px;">Bill Price (₹)</label>
-                  <input type="number" step="0.01" min="0.01" id="srPrice-${idx}" class="form-control tabular" style="padding:5px 7px;font-size:13px;" value="${defPrice}">
+                  <input type="number" step="0.01" min="0.01" id="srPrice-${idx}" class="form-control tabular" style="padding:6px 8px;" value="${defPrice}">
                 </div>
                 <div style="width:76px;">
                   <label class="form-label" style="font-size:11px;margin-bottom:2px;">Qty</label>
-                  <input type="number" min="1" id="srQty-${idx}" class="form-control tabular" style="padding:5px 7px;font-size:13px;" value="1">
+                  <input type="number" min="1" id="srQty-${idx}" class="form-control tabular" style="padding:6px 8px;" value="1">
                 </div>
                 <button type="button" class="btn btn-success btn-sm" onclick="window.__billingAddResult(${idx})">+ Add</button>
               </div>
@@ -126,6 +128,7 @@
         });
       }
       renderBillTable();
+      window.showToast(`Added ${p.name} to bill.`, "success");
     };
 
     window.__billingUpdateQty = function (idx, val) {
@@ -167,12 +170,12 @@
         .map((item, idx) => {
           const sub = (item.unit_price * item.quantity).toFixed(2);
           return `<tr>
-            <td><strong>${item.product_code}</strong></td>
-            <td>${item.name}</td>
-            <td><input type="number" step="0.01" min="0.01" class="form-control tabular" style="width:92px;padding:4px 6px;" value="${item.unit_price.toFixed(2)}" onchange="window.__billingUpdatePrice(${idx}, this.value)"></td>
-            <td><input type="number" min="1" ${enforceStock ? `max="${item.stock}"` : ""} class="form-control tabular" style="width:74px;padding:4px 6px;" value="${item.quantity}" onchange="window.__billingUpdateQty(${idx}, this.value)"></td>
-            <td class="tabular"><strong>₹${sub}</strong></td>
-            <td><button type="button" class="btn btn-danger btn-xs" onclick="window.__billingRemove(${idx})">&times;</button></td>
+            <td data-label="Product ID"><strong>${item.product_code}</strong></td>
+            <td data-label="Product Name">${item.name}</td>
+            <td data-label="Unit Price (₹)"><input type="number" step="0.01" min="0.01" class="form-control tabular" style="width:92px;padding:5px 7px;" value="${item.unit_price.toFixed(2)}" onchange="window.__billingUpdatePrice(${idx}, this.value)"></td>
+            <td data-label="Qty"><input type="number" min="1" ${enforceStock ? `max="${item.stock}"` : ""} class="form-control tabular" style="width:74px;padding:5px 7px;" value="${item.quantity}" onchange="window.__billingUpdateQty(${idx}, this.value)"></td>
+            <td data-label="Subtotal" class="tabular"><strong>₹${sub}</strong></td>
+            <td data-label="Remove"><button type="button" class="btn btn-danger btn-xs" onclick="window.__billingRemove(${idx})">Remove</button></td>
           </tr>`;
         })
         .join("");
@@ -261,14 +264,14 @@
           if (emptyRow) histBody.innerHTML = "";
           const row = document.createElement("tr");
           row.innerHTML = `
-            <td><strong>${inv.invoice_number}</strong></td>
-            <td>${inv.created_at}</td>
-            <td>${config.sourceLabel || "Counter Bill"}</td>
-            <td>${inv.customer_name}</td>
-            <td>${inv.customer_phone}</td>
-            <td class="tabular"><strong>₹${inv.grand_total.toFixed(2)}</strong></td>
-            <td><span class="status-badge ${inv.payment_status === "Paid" ? "status-Paid" : "status-Pending"}">${inv.payment_status}</span></td>
-            <td><div style="display:flex;gap:6px;">
+            <td data-label="Invoice #"><strong>${inv.invoice_number}</strong></td>
+            <td data-label="Date">${inv.created_at}</td>
+            <td data-label="Source">${config.sourceLabel || "Counter Bill"}</td>
+            <td data-label="Customer">${inv.customer_name}</td>
+            <td data-label="Phone">${inv.customer_phone}</td>
+            <td data-label="Grand Total" class="tabular"><strong>₹${inv.grand_total.toFixed(2)}</strong></td>
+            <td data-label="Status"><span class="status-badge ${inv.payment_status === "Paid" ? "status-Paid" : "status-Pending"}">${inv.payment_status}</span></td>
+            <td data-label="Actions"><div style="display:flex;gap:6px;">
               <a href="${inv.view_url}" target="_blank" class="btn btn-outline btn-xs">Print</a>
               <a href="${inv.pdf_url}" class="btn btn-navy btn-xs">PDF</a>
             </div></td>`;

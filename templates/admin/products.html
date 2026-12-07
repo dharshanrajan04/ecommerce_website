@@ -21,7 +21,7 @@
 </div>
 
 <div class="table-wrap">
-  <table class="data-table">
+  <table class="data-table mobile-cards-table">
     <thead>
       <tr>
         <th>Image</th>
@@ -40,25 +40,25 @@
     <tbody>
       {% for p in products %}
         <tr>
-          <td><img src="{{ url_for('static', filename=p.image_path) }}" alt="{{ p.name }}" style="width:48px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--slate-200);"></td>
-          <td><strong>{{ p.product_code }}</strong></td>
-          <td>
+          <td data-label="Image"><img src="{{ url_for('static', filename=p.image_path) }}" alt="{{ p.name }}" style="width:48px;height:36px;object-fit:cover;border-radius:6px;border:1px solid var(--slate-200);"></td>
+          <td data-label="Product ID"><strong>{{ p.product_code }}</strong></td>
+          <td data-label="Name">
             <strong>{{ p.name }}</strong>
             {% if p.is_featured %}<span class="status-badge status-Confirmed" style="margin-left:4px;">Featured</span>{% endif %}
           </td>
-          <td>{{ p.category.name if p.category else '-' }}</td>
-          <td class="tabular"><strong style="color:var(--rose-600);">&#8377;{{ "%.2f"|format(p.mrp) }}</strong></td>
-          <td class="tabular">&#8377;{{ "%.2f"|format(p.retail_price) }}</td>
-          <td class="tabular">&#8377;{{ "%.2f"|format(p.wholesale_price) }}</td>
-          <td class="tabular">{{ p.min_wholesale_qty }}</td>
-          <td class="tabular"><strong>{{ p.stock }}</strong></td>
-          <td>
+          <td data-label="Category">{{ p.category.name if p.category else '-' }}</td>
+          <td data-label="MRP" class="tabular"><strong style="color:var(--rose-600);">&#8377;{{ "%.2f"|format(p.mrp) }}</strong></td>
+          <td data-label="Retail" class="tabular">&#8377;{{ "%.2f"|format(p.retail_price) }}</td>
+          <td data-label="Wholesale" class="tabular">&#8377;{{ "%.2f"|format(p.wholesale_price) }}</td>
+          <td data-label="MOQ" class="tabular">{{ p.min_wholesale_qty }}</td>
+          <td data-label="Stock" class="tabular"><strong>{{ p.stock }}</strong></td>
+          <td data-label="Status">
             <span class="status-badge {{ 'status-Active' if p.is_available else 'status-Disabled' }}">
               {{ 'Available' if p.is_available else 'Hidden' }}
             </span>
           </td>
-          <td>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <td data-label="Actions">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
               <button type="button" class="btn btn-outline btn-xs" onclick="openEditProd({{ p.id }})">Edit</button>
               <form method="POST" action="{{ url_for('admin.toggle_product', prod_id=p.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

@@ -3,7 +3,7 @@
 {% block page_title %}Wholesale Dealer Management{% endblock %}
 
 {% block content %}
-<div class="grid-2" style="grid-template-columns:1fr 1.65fr;align-items:start;">
+<div class="split-panel">
   <!-- Create Dealer Form (Admin Only, Mobile Number = Wholesale Dealer ID) -->
   <div class="card card-pad">
     <h2 style="margin:0 0 6px;font-size:17px;color:var(--navy-900);">Register Wholesale Dealer</h2>
@@ -44,7 +44,7 @@
   <div class="card card-pad">
     <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Authorized Wholesale Dealers ({{ dealers|length }})</h2>
     <div class="table-wrap">
-      <table class="data-table">
+      <table class="data-table mobile-cards-table">
         <thead>
           <tr>
             <th>Dealer ID (Mobile)</th>
@@ -59,20 +59,20 @@
           {% for d in dealers %}
             {% set st = dealer_stats.get(d.id, {}) %}
             <tr>
-              <td><strong>{{ d.dealer_id }}</strong></td>
-              <td>
+              <td data-label="Dealer ID"><strong>{{ d.dealer_id }}</strong></td>
+              <td data-label="Business">
                 <strong>{{ d.business_name }}</strong>
                 <div style="font-size:12px;color:var(--slate-600);">{{ d.dealer_name }} &bull; {{ d.mobile_number }}</div>
               </td>
-              <td class="tabular">{{ st.get('order_count', 0) }}</td>
-              <td class="tabular"><strong>&#8377;{{ "%.2f"|format(st.get('total_purchases', 0)) }}</strong></td>
-              <td>
+              <td data-label="Orders" class="tabular">{{ st.get('order_count', 0) }}</td>
+              <td data-label="Purchases" class="tabular"><strong>&#8377;{{ "%.2f"|format(st.get('total_purchases', 0)) }}</strong></td>
+              <td data-label="Status">
                 <span class="status-badge {{ 'status-Active' if d.is_active else 'status-Disabled' }}">
                   {{ 'Active' if d.is_active else 'Disabled' }}
                 </span>
               </td>
-              <td>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <td data-label="Actions">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
                   <a href="{{ url_for('admin.dealer_detail', dealer_pk=d.id) }}" class="btn btn-outline btn-xs">History</a>
                   <button type="button" class="btn btn-outline btn-xs" onclick="openEditDealer({{ d.id }})">Edit</button>
                   <form method="POST" action="{{ url_for('admin.toggle_dealer', dealer_pk=d.id) }}">

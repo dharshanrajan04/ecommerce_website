@@ -6,7 +6,7 @@
 <div class="card card-pad">
   <h2 style="margin:0 0 14px;font-size:17px;color:var(--navy-900);">Customer Accounts ({{ customers|length }})</h2>
   <div class="table-wrap">
-    <table class="data-table">
+    <table class="data-table mobile-cards-table">
       <thead>
         <tr>
           <th>Customer Name</th>
@@ -22,18 +22,18 @@
         {% for c in customers %}
           {% set st = cust_stats.get(c.id, {}) %}
           <tr>
-            <td><strong>{{ c.full_name }}</strong></td>
-            <td>{{ c.phone or '-' }}</td>
-            <td>{{ c.created_at.strftime('%d %b %Y') }}</td>
-            <td class="tabular">{{ st.get('order_count', 0) }}</td>
-            <td class="tabular"><strong>&#8377;{{ "%.2f"|format(st.get('total_spent', 0)) }}</strong></td>
-            <td>
+            <td data-label="Name"><strong>{{ c.full_name }}</strong></td>
+            <td data-label="Mobile">{{ c.phone or '-' }}</td>
+            <td data-label="Joined">{{ c.created_at.strftime('%d %b %Y') }}</td>
+            <td data-label="Orders" class="tabular">{{ st.get('order_count', 0) }}</td>
+            <td data-label="Spent" class="tabular"><strong>&#8377;{{ "%.2f"|format(st.get('total_spent', 0)) }}</strong></td>
+            <td data-label="Status">
               <span class="status-badge {{ 'status-Active' if c.is_active else 'status-Blocked' }}">
                 {{ 'Active' if c.is_active else 'Blocked' }}
               </span>
             </td>
-            <td>
-              <div style="display:flex;gap:6px;">
+            <td data-label="Actions">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                 <a href="{{ url_for('admin.customer_detail', user_id=c.id) }}" class="btn btn-outline btn-xs">View History</a>
                 <form method="POST" action="{{ url_for('admin.toggle_customer', user_id=c.id) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

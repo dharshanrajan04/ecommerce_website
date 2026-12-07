@@ -22,7 +22,7 @@
 </div>
 
 <div class="table-wrap">
-  <table class="data-table">
+  <table class="data-table mobile-cards-table">
     <thead>
       <tr>
         <th>Order ID</th>
@@ -39,21 +39,21 @@
     <tbody>
       {% for ord in orders %}
         <tr>
-          <td><strong>{{ ord.order_number }}</strong></td>
-          <td>{{ ord.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
-          <td><span class="status-badge {{ 'status-Processing' if ord.order_type == 'wholesale' else 'status-Confirmed' }}">{{ ord.order_type|title }}</span></td>
-          <td>
+          <td data-label="Order ID"><strong>{{ ord.order_number }}</strong></td>
+          <td data-label="Date">{{ ord.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+          <td data-label="Channel"><span class="status-badge {{ 'status-Processing' if ord.order_type == 'wholesale' else 'status-Confirmed' }}">{{ ord.order_type|title }}</span></td>
+          <td data-label="Client">
             <strong>{{ ord.user.full_name if ord.user else '-' }}</strong>
             <div style="font-size:12px;color:var(--slate-500);">{{ ord.user.phone if ord.user else '' }}</div>
           </td>
-          <td class="tabular">{{ ord.items|length }}</td>
-          <td class="tabular"><strong>&#8377;{{ "%.2f"|format(ord.total_amount) }}</strong></td>
-          <td>
+          <td data-label="Items" class="tabular">{{ ord.items|length }}</td>
+          <td data-label="Total" class="tabular"><strong>&#8377;{{ "%.2f"|format(ord.total_amount) }}</strong></td>
+          <td data-label="Payment">
             {% set pmt = ord.payments[0] if ord.payments else None %}
             {{ pmt.payment_method if pmt else 'COD' }} ({{ pmt.payment_status if pmt else 'Pending' }})
           </td>
-          <td><span class="status-badge status-{{ ord.status }}">{{ ord.status }}</span></td>
-          <td>
+          <td data-label="Status"><span class="status-badge status-{{ ord.status }}">{{ ord.status }}</span></td>
+          <td data-label="Action">
             <a href="{{ url_for('admin.order_detail', order_number=ord.order_number) }}" class="btn btn-primary btn-xs">Inspect / Update</a>
           </td>
         </tr>
