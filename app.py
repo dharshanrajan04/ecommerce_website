@@ -47,8 +47,7 @@ def create_app(config_override: dict | None = None) -> Flask:
             os.path.join(app.root_path, "templates"),
             "google723c139b68515bb5.html"
         )
-    # Google Search Engine Robots File
-    @app.route("/robots.txt")
+        @app.route("/robots.txt")
     def robots_txt():
         return send_from_directory(
             os.path.join(app.root_path, "static"),
