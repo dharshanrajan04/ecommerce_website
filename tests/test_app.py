@@ -302,8 +302,6 @@ class EcommerceSystemTestCase(unittest.TestCase):
             cat_6_id = cat_6.id
             cat_12_id = cat_12.id
             initial_count = Product.query.count()
-
-        # Add product with custom Product ID "ABS-PEP-01"
         img_buf = io.BytesIO()
         Image.new("RGB", (120, 90), (20, 60, 120)).save(img_buf, format="PNG")
         img_buf.seek(0)
@@ -326,8 +324,6 @@ class EcommerceSystemTestCase(unittest.TestCase):
             follow_redirects=True,
         )
         self.assertIn("ABS-PEP-01", add_res.get_data(as_text=True))
-
-        # Duplicate Product ID prevented on add
         dup_add = self.client.post(
             "/admin/products/add",
             data={

@@ -146,8 +146,8 @@ def seed_initial_data(app):
         # 30 Authentic Raw Spice Products (15 in ₹6 MRP, 15 in ₹12 MRP -> 24 on Page 1 + 6 on Page 2)
         spice_seed = [
             # ₹6 MRP Products (15 items)
-            ("₹6 MRP Products", "Black Pepper (Whole) Mini Pack", "Sun-dried bold Tellicherry black peppercorns, machine cleaned and hygienically sealed.", "6.00", "6.00", "4.50", 480, 25, True),
-            ("₹6 MRP Products", "White Pepper (Whole) Pack", "Select graded white peppercorns with crisp aroma for soups and culinary seasoning.", "6.00", "6.00", "4.60", 320, 25, False),
+            ("₹6 MRP Products", "Milagu seeragam", "Sun-dried bold Tellicherry black peppercorns, machine cleaned and hygienically sealed.", "6.00", "6.00", "4.50", 480, 25, True),
+            ("₹6 MRP Products", "Mundiri Tharachi", "Select graded white peppercorns with crisp aroma for soups and culinary seasoning.", "6.00", "6.00", "4.60", 320, 25, False),
             ("₹6 MRP Products", "Green Cardamom (Elakkai) Sachet", "Aromatic Idukki green cardamom pods hand-sorted for rich essential oil content.", "6.00", "6.00", "4.75", 410, 25, True),
             ("₹6 MRP Products", "Cumin Seeds (Seeragam) Pack", "Uniformly graded whole cumin seeds with earthy flavour for daily tempering.", "6.00", "6.00", "4.30", 560, 30, True),
             ("₹6 MRP Products", "Cinnamon Bark (Pattai) Pack", "Naturally dried aromatic cinnamon bark quills, split and cleaned for home cooking.", "6.00", "6.00", "4.40", 390, 25, False),
