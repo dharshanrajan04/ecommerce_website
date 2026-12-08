@@ -47,7 +47,14 @@ def create_app(config_override: dict | None = None) -> Flask:
             os.path.join(app.root_path, "templates"),
             "google723c139b68515bb5.html"
         )
-
+    # Google Search Engine Robots File
+    @app.route("/robots.txt")
+    def robots_txt():
+        return send_from_directory(
+            os.path.join(app.root_path, "static"),
+            "robots.txt",
+            mimetype="text/plain"
+        )
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
@@ -102,3 +109,4 @@ app = create_app()
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
+ 

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://apple-brand-spices.onrender.com/sitemap.xml
